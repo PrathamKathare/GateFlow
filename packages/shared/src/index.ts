@@ -7,3 +7,4 @@ export function healthy(service: string): HealthStatus {
   return { service, status: 'ok' };
 }
 export { parsePort } from './port.js';
+export { AppError, type ErrorBody } from './errors.js';

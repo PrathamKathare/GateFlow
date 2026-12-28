@@ -1,6 +1,8 @@
 # GateFlow: Progress
 
-**Current phase:** 1 complete. Next: 2 (backend foundation).
+**Current phase:** 2 complete. Next: 3 (database and authentication).
+
+Phase 2 verified on 2026-12-28: `pnpm check` passes (24 tests); management API ran against real PostgreSQL and Redis, readiness returned 503 while Redis was stopped and recovered. A live PostgreSQL outage was not tried (covered by a fake in tests).
 
 Phase 1 verified on 2026-12-28: `pnpm check` passes (15 tests); PostgreSQL 18 (port 5434) and Redis 8 (port 6380) run healthy and answer queries.
 Mode: Claude implements and explains.
@@ -9,7 +11,7 @@ Mode: Claude implements and explains.
 |---|---|---|---|
 | 0 | Planning | none | Done |
 | 1 | Repository and environment | 0 | Done |
-| 2 | Backend foundation | 1 | Not started |
+| 2 | Backend foundation | 1 | Done |
 | 3 | Database and authentication | 2 | Not started |
 | 4 | Frontend and public website | 1 (auth pages: 3) | Not started |
 | 5 | Dashboard and projects | 3, 4 | Not started |

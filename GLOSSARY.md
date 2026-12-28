@@ -13,3 +13,6 @@
 - **SSRF:** tricking a server into requesting destinations the attacker could not reach directly.
 - **P95 latency:** 95% of requests completed at or below this time.
 - **Cardinality:** number of distinct label combinations in a metric.
+- **Liveness:** is the process running? Failing it causes a restart.
+- **Readiness:** can it serve traffic now? Failing it removes the instance from the load balancer.
+- **Middleware:** a function that runs on a request before or after the route handler.

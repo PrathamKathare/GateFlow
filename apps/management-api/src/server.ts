@@ -1,0 +1,48 @@
+import { createDatabase } from '@gateflow/db';
+import { Redis } from 'ioredis';
+import { pino } from 'pino';
+import { createApp } from './app.js';
+import { loadConfig } from './config.js';
+import { redactedPaths } from './http/logging.js';
+
+const config = loadConfig(process.env);
+const logger = pino({ level: config.LOG_LEVEL, redact: redactedPaths });
+const database = createDatabase(config.DATABASE_URL);
+
+// Fail quickly while Redis is away instead of queueing commands behind a reconnect.
+const redis = new Redis(config.REDIS_URL, {
+  enableOfflineQueue: false,
+  maxRetriesPerRequest: 1,
+  commandTimeout: 1000,
+});
+redis.on('error', (error) => {
+  logger.warn({ err: error }, 'redis connection error');
+});
+
+const app = createApp({
+  logger,
+  checks: {
+    postgres: () => database.$queryRaw`SELECT 1`,
+    redis: () => redis.ping(),
+  },
+});
+
+const server = app.listen(config.port, (error) => {
+  if (error) {
+    logger.fatal({ err: error }, 'could not start');
+    process.exit(1);
+  }
+  logger.info({ port: config.port }, 'management API listening');
+});
+
+/** Finish in-flight requests, then release connections. */
+function shutdown(signal: string): void {
+  logger.info({ signal }, 'shutting down');
+  setTimeout(() => process.exit(1), 10_000).unref();
+  server.close(() => {
+    redis.disconnect();
+    void database.$disconnect().then(() => process.exit(0));
+  });
+}
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);

@@ -8,3 +8,5 @@ Answers are added in the developer's own words after the relevant phase.
 - What happens when Redis is down, and who chose that behaviour?
 - How long can a revoked key keep working, and why?
 - Why are passwords and API keys hashed differently?
+- Why are liveness and readiness separate endpoints?
+- Why does `createApp` receive its dependencies instead of importing them?

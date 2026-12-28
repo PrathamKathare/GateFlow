@@ -1,8 +1,9 @@
 # GateFlow: TODO
 
-## Now (Phase 2)
-- [ ] Express management API skeleton, config validation, error format, health endpoints
-- [ ] Prisma and PostgreSQL connection
+## Now (Phase 3)
+- [ ] User and session models, first migration
+- [ ] Signup, login, logout with Argon2id and cookie sessions (D4, D5)
+- [ ] Authorization middleware, rate limit on auth routes, CSRF protection
 
 ## Later
 - [ ] Add the Ascend GetLayers prompt to `docs/design/` (needed before Phase 4)

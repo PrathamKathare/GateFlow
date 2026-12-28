@@ -11,6 +11,8 @@ Debugging case, Docker would not start: CLI could not connect, engine stopped, d
 
 Input validation: `parseInt("4000abc")` is 4000 and `Number("")` is 0, so check the whole string first.
 
+Phase 2: validate config at startup; liveness vs readiness; dependency injection (`createApp` takes its checks, so tests need no database); time out every dependency call; request IDs tie a response to its log line.
+
 Questions to answer in your own words:
 1. Limit is 100/min, three gateways each count in memory. What can one client get through, and what does the answer depend on?
 2. Two gateways run `GET`, compare, then `SET`. Limit 100, counter at 99. Write the interleaving that admits both.

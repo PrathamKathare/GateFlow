@@ -36,3 +36,6 @@ A static or CSS network visual for the hero. Revisit after the landing page work
 
 ## D10. Local ports and Redis memory policy
 PostgreSQL is published on 5434 and Redis on 6380 (5432, 5433 and 6379 are used by other local services), bound to 127.0.0.1. Redis uses `noeviction` so memory pressure causes visible errors, not silently reset limits.
+
+## D11. Prisma 7.10.1, not 8
+Prisma 8 is a rebuilt product with different packages, and `@prisma/client` still tags 7 as latest. Use matched 7.10.1 with the `pg` driver adapter.
