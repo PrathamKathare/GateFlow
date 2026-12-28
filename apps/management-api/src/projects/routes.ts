@@ -1,5 +1,5 @@
 import type { Database } from '@gateflow/db';
-import { AppError } from '@gateflow/shared';
+import { AppError, CONFIG_CHANNEL } from '@gateflow/shared';
 import cookieParser from 'cookie-parser';
 import { Router, type Request } from 'express';
 import type { Redis } from 'ioredis';
@@ -27,7 +27,10 @@ function param(req: Request, name: string): string {
 
 export function projectRouter(deps: ProjectDependencies): Router {
   const { database, redis, cookie, webOrigin } = deps;
-  const service = projectService(database, deps.upstreamAllowHosts);
+  // Best effort: if Redis is down the change still saves, and gateway caches expire by TTL.
+  const service = projectService(database, deps.upstreamAllowHosts, async (slug) => {
+    await redis.publish(CONFIG_CHANNEL, slug).catch(() => undefined);
+  });
   const router = Router();
 
   router.use(csrfProtection(webOrigin), cookieParser(), requireAuth(database, cookie));

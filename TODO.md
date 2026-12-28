@@ -1,9 +1,8 @@
 # GateFlow: TODO
 
-## Now (Phase 6)
-- [ ] FastAPI sample upstream on localhost:8001
-- [ ] Gateway app: route by slug, forward, headers, streaming, timeouts, errors
-- [ ] Connect-time address check (DNS rebinding), no automatic redirects, body limits
+## Now (Phase 7)
+- [ ] Common limiter interface, then fixed window, sliding log, sliding counter, token bucket, leaky bucket
+- [ ] Decide leaky bucket variant: reject or delay
 
 ## Later
 - [ ] Edge proxy that overwrites `X-Forwarded-For`, then enable proxy trust (Phase 14)
@@ -12,3 +11,4 @@
 - [ ] Delete expired session rows periodically
 - [ ] Install k6 (needed for Phase 13)
 - [ ] Delete the `.broken` Docker folders under AppData\Local (developer's call)
+- [ ] Read-only database role for the gateway (Phase 12)

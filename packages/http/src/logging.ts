@@ -16,6 +16,16 @@ export const redactedPaths = [
 export function requestLogger(logger: Logger) {
   return pinoHttp({
     logger,
+    // Log only what is needed: query strings and custom headers can carry secrets.
+    serializers: {
+      req: (req: { id: unknown; method: string; url: string; remoteAddress: string }) => ({
+        id: req.id,
+        method: req.method,
+        url: req.url.split('?')[0],
+        remoteAddress: req.remoteAddress,
+      }),
+      res: (res: { statusCode: number }) => ({ statusCode: res.statusCode }),
+    },
     genReqId: (req, res) => {
       const incoming = req.headers['x-request-id'];
       const id = typeof incoming === 'string' && SAFE_ID.test(incoming) ? incoming : randomUUID();

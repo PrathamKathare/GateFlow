@@ -61,3 +61,14 @@ Limits: 20 projects per user, 50 APIs per project, 60 writes per minute. The two
 ## D16. SSRF protection
 `packages/shared/src/upstream.ts`: http/https only, no credentials, every resolved address must be public. `UPSTREAM_ALLOW_HOSTS` exempts exact host:port values for local development.
 Saving-time checks do not stop DNS rebinding. The gateway must check the address again at connect time and must not follow redirects blindly (Phase 6).
+
+## D17. Gateway forwarding (port 8088; 8080 is taken on this machine)
+- Node `http` directly: streaming, no automatic redirects, address check inside DNS lookup at connect time.
+- Routes are `/<slug>/...`. Cache TTL 10 s, invalidated over Redis pub/sub; stale entries served for up to 5 minutes if PostgreSQL is unreachable (a change made just before an outage may be delayed that long).
+- `cookie` and `set-cookie` are dropped, because all tenants share one hostname.
+- One deadline covers the whole exchange, so long streaming responses are cut off. No WebSockets.
+- No retries: repeating a non-idempotent request could apply it twice.
+- Binds to 127.0.0.1 until API keys and rate limits exist.
+
+## D18. `packages/http`
+Logging, error handling and health endpoints shared by both services. Logs omit query strings and request headers.

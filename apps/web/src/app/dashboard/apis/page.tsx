@@ -4,6 +4,8 @@ import { loadWorkspace } from '@/lib/projects';
 
 export const metadata = { title: 'APIs' };
 
+const gatewayUrl = process.env['GATEWAY_URL'] ?? 'http://localhost:8088';
+
 export default async function ApisPage({
   searchParams,
 }: {
@@ -15,7 +17,7 @@ export default async function ApisPage({
       <h1 className="text-2xl font-bold">APIs</h1>
       {project ? (
         // The key resets form state when the selected project changes.
-        <ApisManager key={project.id} projectId={project.id} apis={apis} />
+        <ApisManager key={project.id} projectId={project.id} apis={apis} gatewayUrl={gatewayUrl} />
       ) : (
         <p className="card text-muted">
           <Link className="text-accent" href="/dashboard/projects">

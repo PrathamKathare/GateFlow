@@ -18,12 +18,16 @@ async function withTimeout(check: Check, ms: number): Promise<void> {
   }
 }
 
-export function healthRouter(checks: Record<string, Check>, timeoutMs = 2000): Router {
+export function healthRouter(
+  service: string,
+  checks: Record<string, Check>,
+  timeoutMs = 2000,
+): Router {
   const router = Router();
 
   // Liveness: never touches dependencies, so a database outage does not cause restarts.
   router.get('/live', (_req, res) => {
-    res.json({ service: 'management-api', status: 'ok' } satisfies HealthStatus);
+    res.json({ service, status: 'ok' } satisfies HealthStatus);
   });
 
   // Readiness: should this instance receive traffic right now?
@@ -42,7 +46,7 @@ export function healthRouter(checks: Record<string, Check>, timeoutMs = 2000): R
     );
     const ok = results.every(([, state]) => state === 'up');
     res.status(ok ? 200 : 503).json({
-      service: 'management-api',
+      service,
       status: ok ? 'ok' : 'degraded',
       checks: Object.fromEntries(results),
     });

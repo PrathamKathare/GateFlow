@@ -67,7 +67,8 @@ gateflow/
     management-api/   Express control plane
     gateway/          Express data plane
   packages/
-    shared/           Types, runtime schemas, error format
+    shared/           Types, runtime schemas, error format, upstream address checks
+    http/             Request logging, error handling, health endpoints
     db/               Prisma schema, migrations, client
     rate-limiter/     Algorithm interface, implementations, Lua
   services/

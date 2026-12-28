@@ -1,8 +1,6 @@
 import express, { type Express, type Router } from 'express';
 import type { Logger } from 'pino';
-import { errorHandler, notFound } from './http/errors.js';
-import { requestLogger } from './http/logging.js';
-import { healthRouter, type Check } from './routes/health.js';
+import { errorHandler, healthRouter, notFound, requestLogger, type Check } from '@gateflow/http';
 
 export interface AppDependencies {
   logger: Logger;
@@ -28,7 +26,7 @@ export function createApp({
   app.set('trust proxy', trustProxy);
   app.use(requestLogger(logger));
   app.use(express.json({ limit: '100kb' }));
-  app.use('/health', healthRouter(checks));
+  app.use('/health', healthRouter('management-api', checks));
   if (auth) app.use('/api/auth', auth);
   if (projects) app.use('/api/projects', projects);
   app.use(notFound);

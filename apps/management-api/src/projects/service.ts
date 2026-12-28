@@ -32,7 +32,11 @@ function makeSlug(name: string): string {
 }
 
 /** Every method takes the owner's ID and puts it in the query itself. */
-export function projectService(database: Database, allowHosts: readonly string[]) {
+export function projectService(
+  database: Database,
+  allowHosts: readonly string[],
+  onChange: (slug: string) => Promise<void> = () => Promise.resolve(),
+) {
   async function assertOwns(ownerId: string, projectId: string): Promise<void> {
     const found = await database.project.count({ where: { id: projectId, ownerId } });
     if (found === 0) throw notFound();
@@ -67,6 +71,7 @@ export function projectService(database: Database, allowHosts: readonly string[]
     async remove(ownerId: string, id: string) {
       const { count } = await database.project.deleteMany({ where: { id, ownerId } });
       if (count === 0) throw notFound();
+      await onChange('*');
     },
 
     async listApis(ownerId: string, projectId: string) {
@@ -99,7 +104,7 @@ export function projectService(database: Database, allowHosts: readonly string[]
       const where = { id, projectId, project: { ownerId } };
       if ((await database.api.count({ where })) === 0) throw notFound();
       const { name, timeoutMs, enabled, upstreamUrl } = input;
-      return database.api.update({
+      const api = await database.api.update({
         where: { id },
         data: {
           ...(name === undefined ? {} : { name }),
@@ -109,6 +114,8 @@ export function projectService(database: Database, allowHosts: readonly string[]
         },
         select: apiFields,
       });
+      await onChange(api.slug);
+      return api;
     },
 
     async removeApi(ownerId: string, projectId: string, id: string) {
@@ -116,6 +123,7 @@ export function projectService(database: Database, allowHosts: readonly string[]
         where: { id, projectId, project: { ownerId } },
       });
       if (count === 0) throw notFound();
+      await onChange('*');
     },
   };
 }

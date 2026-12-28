@@ -1,6 +1,9 @@
 # GateFlow: Progress
 
-**Current phase:** 5 complete. Next: 6 (gateway foundation).
+**Current phase:** 6 complete. Next: 7 (rate-limiting algorithms).
+
+Phase 6 verified on 2026-12-28: 71 unit and 14 integration tests pass; live run through the gateway: forward, 504 timeout, immediate disable, traffic continuing with the management API stopped.
+The gateway has **no authentication or rate limiting yet**. Database-outage behaviour is covered by unit tests only.
 
 Phase 5 verified on 2026-12-28: 52 unit and 14 integration tests pass; in the browser: create project, refuse an internal upstream, register and disable an API, phone width without overflow.
 Charts, traffic figures and gateway health wait for real data (Phases 6 and 10).
@@ -24,7 +27,7 @@ Mode: Claude implements and explains.
 | 3 | Database and authentication | 2 | Done |
 | 4 | Frontend and public website | 1 (auth pages: 3) | Done |
 | 5 | Dashboard and projects | 3, 4 | Done |
-| 6 | Gateway foundation | 5 | Not started |
+| 6 | Gateway foundation | 5 | Done |
 | 7 | Algorithms | 1 (pure logic) | Not started |
 | 8 | Distributed limiting | 6, 7 | Not started |
 | 9 | API keys and policies | 8 | Not started |

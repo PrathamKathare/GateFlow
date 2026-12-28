@@ -16,3 +16,6 @@ Answers are added in the developer's own words after the relevant phase.
 - Why is `X-Forwarded-For` unsafe to trust, and when is it safe?
 - How do you prevent one user reading another's project by guessing IDs?
 - Why is validating an upstream URL when it is saved not enough?
+- What happens to traffic when the management API is down? When PostgreSQL is down?
+- Which headers must a proxy not forward, and why drop cookies here?
+- Why not retry a failed upstream request?

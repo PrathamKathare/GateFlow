@@ -37,7 +37,7 @@ export default async function OverviewPage({
       <section className="card p-5!">
         <h2 className="font-semibold">Traffic and gateway health</h2>
         <p className="mt-2 text-sm text-muted">
-          Nothing to show yet. The gateway that carries traffic is the next phase.
+          Traffic charts and gateway health will appear here once analytics are collected.
         </p>
       </section>
     </div>

@@ -21,3 +21,6 @@
 - **Account enumeration:** learning which emails are registered from a system's responses.
 - **DNS rebinding:** a hostname resolves to a safe address when checked and an internal one when used.
 - **IDOR:** reaching another user's data by supplying its ID.
+- **Hop-by-hop header:** applies to one connection; a proxy must not forward it.
+- **Backpressure:** slowing a sender when the receiver cannot keep up.
+- **Single flight:** concurrent requests for the same missing value share one load.

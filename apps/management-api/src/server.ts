@@ -1,11 +1,11 @@
 import { createDatabase } from '@gateflow/db';
+import { redactedPaths } from '@gateflow/http';
 import { Redis } from 'ioredis';
 import { pino } from 'pino';
 import { createApp } from './app.js';
 import { cookieSettings } from './auth/middleware.js';
 import { authRouter } from './auth/routes.js';
 import { loadConfig } from './config.js';
-import { redactedPaths } from './http/logging.js';
 import { projectRouter } from './projects/routes.js';
 
 const config = loadConfig(process.env);

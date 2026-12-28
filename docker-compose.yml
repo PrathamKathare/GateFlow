@@ -29,5 +29,21 @@ services:
       timeout: 3s
       retries: 10
 
+  sample-upstream:
+    build: ./services/sample-upstream
+    ports:
+      - '127.0.0.1:8001:8001'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          'import urllib.request; urllib.request.urlopen("http://localhost:8001/products")',
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   postgres-data:

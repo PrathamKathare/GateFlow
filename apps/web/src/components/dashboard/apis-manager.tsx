@@ -52,7 +52,15 @@ function read(event: SyntheticEvent<HTMLFormElement>) {
   };
 }
 
-export function ApisManager({ projectId, apis }: { projectId: string; apis: Api[] }) {
+export function ApisManager({
+  projectId,
+  apis,
+  gatewayUrl,
+}: {
+  projectId: string;
+  apis: Api[];
+  gatewayUrl: string;
+}) {
   const { run, pending, result } = useAction();
   const [editing, setEditing] = useState<string>();
   const base = `/projects/${projectId}/apis`;
@@ -110,9 +118,9 @@ export function ApisManager({ projectId, apis }: { projectId: string; apis: Api[
                 <dl className="grid grid-cols-[6rem_1fr] gap-1 text-sm">
                   <dt className="text-muted">Upstream</dt>
                   <dd className="break-all">{api.upstreamUrl}</dd>
-                  <dt className="text-muted">Slug</dt>
+                  <dt className="text-muted">Call it at</dt>
                   <dd className="break-all">
-                    <code>{api.slug}</code>
+                    <code>{`${gatewayUrl}/${api.slug}`}</code>
                   </dd>
                   <dt className="text-muted">Timeout</dt>
                   <dd>{api.timeoutMs} ms</dd>
