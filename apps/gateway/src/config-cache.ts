@@ -1,4 +1,7 @@
 export interface Route {
+  id: string;
+  /** What to do when the rate limiter is unreachable: allow, or reject. */
+  failOpen: boolean;
   upstreamUrl: string;
   enabled: boolean;
   timeoutMs: number;

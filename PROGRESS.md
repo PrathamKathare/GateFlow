@@ -1,6 +1,9 @@
 # GateFlow: Progress
 
-**Current phase:** 7 complete. Next: 8 (distributed rate limiting).
+**Current phase:** 8 complete. Next: 9 (API keys and policies).
+
+Phase 8 verified on 2026-12-28: 112 unit and 30 integration tests pass; three gateways behind Nginx accepted exactly 100 of 300 simultaneous requests; reject and allow checked with Redis stopped.
+The dashboard outage dropdown compiles and its API call is tested, but it has not been clicked in a browser.
 
 Phase 7 verified on 2026-12-28: five algorithms with boundary and race tests; comparison in `docs/rate-limiting.md`. They are **not yet connected to the gateway**.
 
@@ -31,7 +34,7 @@ Mode: Claude implements and explains.
 | 5 | Dashboard and projects | 3, 4 | Done |
 | 6 | Gateway foundation | 5 | Done |
 | 7 | Algorithms | 1 (pure logic) | Done |
-| 8 | Distributed limiting | 6, 7 | Not started |
+| 8 | Distributed limiting | 6, 7 | Done |
 | 9 | API keys and policies | 8 | Not started |
 | 10 | Analytics | 9 | Not started |
 | 11 | Observability | 6 (best after 9) | Not started |

@@ -12,6 +12,7 @@ export interface Api {
   upstreamUrl: string;
   enabled: boolean;
   timeoutMs: number;
+  failOpen: boolean;
 }
 
 /** The project chosen in the URL, or the first one. Unknown IDs fall back safely. */

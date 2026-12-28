@@ -83,6 +83,5 @@ Unit and integration tests sit beside the code they cover.
 
 ## Open design points (settled in their phases)
 - Config distribution and revocation delay (Phase 6/9)
-- Redis outage behaviour per policy (Phase 8)
 - Longest delay a leaky-bucket policy may add (Phase 9)
 - Analytics storage and percentile method (Phase 10)

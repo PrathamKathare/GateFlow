@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createRouteCache, type Route } from './config-cache.js';
 
-const route: Route = { upstreamUrl: 'https://api.example.com', enabled: true, timeoutMs: 1000 };
+const route: Route = {
+  id: 'api-1',
+  failOpen: false,
+  upstreamUrl: 'https://api.example.com',
+  enabled: true,
+  timeoutMs: 1000,
+};
 
 function setup() {
   let time = 0;

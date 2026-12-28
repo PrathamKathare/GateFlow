@@ -50,6 +50,7 @@ model Api {
   upstreamUrl String   @map("upstream_url")
   enabled     Boolean  @default(true)
   timeoutMs   Int      @default(10000) @map("timeout_ms")
+  failOpen    Boolean  @default(false) @map("fail_open") // allow traffic if Redis is down
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
   project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)

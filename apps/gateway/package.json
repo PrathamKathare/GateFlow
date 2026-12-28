@@ -11,6 +11,7 @@
   "dependencies": {
     "@gateflow/db": "workspace:*",
     "@gateflow/http": "workspace:*",
+    "@gateflow/rate-limiter": "workspace:*",
     "@gateflow/shared": "workspace:*",
     "express": "^5",
     "ioredis": "^6",

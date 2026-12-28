@@ -16,10 +16,13 @@ interface Options {
   limit: number;
   windowMs: number;
   key: (req: Request, res: Response) => string;
+  /** Allow requests when Redis is unreachable. Off unless stated. */
+  failOpen?: boolean;
 }
 
 /** A small fixed-window limiter for the management API's own sensitive routes. */
-export function rateLimit({ redis, prefix, limit, windowMs, key }: Options): RequestHandler {
+export function rateLimit(options: Options): RequestHandler {
+  const { redis, prefix, limit, windowMs, key, failOpen = false } = options;
   return async (req, res, next) => {
     let reply: [number, number];
     try {
@@ -28,8 +31,12 @@ export function rateLimit({ redis, prefix, limit, windowMs, key }: Options): Req
         number,
       ];
     } catch (error) {
-      // Fail closed: without a counter, password guessing would be unlimited.
-      req.log.error({ err: error }, 'rate limiter unavailable');
+      req.log.error({ err: error, failOpen }, 'rate limiter unavailable');
+      if (failOpen) {
+        next();
+        return;
+      }
+      // Closed by default: without a counter, password guessing would be unlimited.
       throw new AppError(503, 'LIMITER_UNAVAILABLE', 'Please try again shortly.');
     }
     const [count, ttlMs] = reply;

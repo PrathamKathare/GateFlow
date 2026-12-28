@@ -24,3 +24,5 @@
 - **Hop-by-hop header:** applies to one connection; a proxy must not forward it.
 - **Backpressure:** slowing a sender when the receiver cannot keep up.
 - **Single flight:** concurrent requests for the same missing value share one load.
+- **Load balancer:** spreads requests across several instances.
+- **Differential testing:** running two implementations on the same input and comparing the outputs.

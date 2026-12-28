@@ -45,3 +45,4 @@ export function createMemoryLimiter(name: AlgorithmName, rule: Rule) {
     return decision;
   };
 }
+export { createRedisLimiter } from './redis.js';

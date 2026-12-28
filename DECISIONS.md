@@ -76,3 +76,13 @@ Logging, error handling and health endpoints shared by both services. Logs omit 
 ## D19. Algorithm design
 Pure functions with integer arithmetic; rejected requests consume nothing. Leaky bucket is the queue
 (delaying) form, because the rejecting form decides the same as a token bucket.
+
+## D20. Distributed limiting
+- One Lua script per algorithm, using Redis `TIME`; a differential test keeps them equal to the pure functions.
+- Until Phase 9: one policy from environment variables, counted per API and client address.
+- Redis outage: per API, `reject` (default) or `allow`. Limiter calls time out after 250 ms and are never retried, to avoid counting twice.
+- Management write limiter fails open (settings must be changeable during an outage); auth limiter stays closed.
+- Nginx: overwrites `X-Forwarded-For`, `proxy_next_upstream off`, 4096 connections per worker (512 dropped connections at 600 simultaneous requests).
+
+## Guarantees and limits
+One Redis gives exact counting across gateways. It does not promise exactly-once: a call that times out may still be counted, and counters can be lost if Redis restarts without its latest snapshot or fails over to a replica.

@@ -22,3 +22,6 @@ Answers are added in the developer's own words after the relevant phase.
 - Compare the five algorithms. When would you choose each?
 - How can a fixed window admit twice its limit? How does a sliding counter over-admit?
 - How does a token bucket refill without a timer?
+- How do you know the Lua scripts match your algorithms?
+- What does your limiter guarantee, and when can it miscount?
+- Fail open or fail closed: who decides, and why differ between login, settings and traffic?

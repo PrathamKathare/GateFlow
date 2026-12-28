@@ -115,7 +115,7 @@ export function ApisManager({
               </form>
             ) : (
               <>
-                <dl className="grid grid-cols-[6rem_1fr] gap-1 text-sm">
+                <dl className="grid grid-cols-[8rem_1fr] items-center gap-1 text-sm">
                   <dt className="text-muted">Upstream</dt>
                   <dd className="break-all">{api.upstreamUrl}</dd>
                   <dt className="text-muted">Call it at</dt>
@@ -124,6 +124,23 @@ export function ApisManager({
                   </dd>
                   <dt className="text-muted">Timeout</dt>
                   <dd>{api.timeoutMs} ms</dd>
+                  <dt className="text-muted">If limiter is down</dt>
+                  <dd>
+                    <select
+                      aria-label={`If the rate limiter is down, ${api.name}`}
+                      className="rounded-lg border border-line-strong bg-bg-2 px-2 py-1"
+                      value={api.failOpen ? 'allow' : 'reject'}
+                      disabled={pending}
+                      onChange={(e) =>
+                        void run('Outage behaviour saved.', 'PATCH', `${base}/${api.id}`, {
+                          failOpen: e.target.value === 'allow',
+                        })
+                      }
+                    >
+                      <option value="reject">Reject requests (safe)</option>
+                      <option value="allow">Allow without limits</option>
+                    </select>
+                  </dd>
                 </dl>
                 <div className="flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" onClick={() => setEditing(api.id)}>

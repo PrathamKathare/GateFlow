@@ -12,5 +12,5 @@ export const createApiSchema = z.strictObject({
   timeoutMs: timeoutMs.default(10_000),
 });
 export const updateApiSchema = z
-  .strictObject({ name, upstreamUrl, timeoutMs, enabled: z.boolean() })
+  .strictObject({ name, upstreamUrl, timeoutMs, enabled: z.boolean(), failOpen: z.boolean() })
   .partial();

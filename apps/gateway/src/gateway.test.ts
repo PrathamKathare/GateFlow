@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createGateway } from './app.js';
 import { createRouteCache, type Route } from './config-cache.js';
 import { createForwarder, type ResolveAll } from './forward.js';
+import type { Limiter } from './rate-limit.js';
 
 let abortedUpstream = 0;
 let origin = '';
@@ -47,8 +48,22 @@ const rebound: ResolveAll = (_hostname, callback) => {
   callback(null, [{ address: '127.0.0.1', family: 4 }]);
 };
 
-function gateway(overrides: Partial<Route> = {}) {
-  const base: Route = { upstreamUrl: `http://${origin}`, enabled: true, timeoutMs: 2000 };
+const allowAll: Limiter = () =>
+  Promise.resolve({ allowed: true, remaining: 9, retryAfterMs: 0, resetMs: 1000, delayMs: 0 });
+
+interface Extras {
+  limiter?: Limiter;
+  trustProxy?: 'loopback';
+}
+
+function gateway(overrides: Partial<Route> = {}, { limiter = allowAll, trustProxy }: Extras = {}) {
+  const base: Route = {
+    id: 'api-1',
+    upstreamUrl: `http://${origin}`,
+    enabled: true,
+    timeoutMs: 2000,
+    failOpen: false,
+  };
   const routes: Record<string, Route> = {
     shop: { ...base, ...overrides },
     off: { ...base, enabled: false },
@@ -60,6 +75,9 @@ function gateway(overrides: Partial<Route> = {}) {
   return createGateway({
     logger: pino({ level: 'silent' }),
     checks: {},
+    limiter,
+    policy: { algorithm: 'token_bucket', rule: { limit: 10, windowMs: 1000 } },
+    ...(trustProxy ? { trustProxy } : {}),
     routes: createRouteCache((slug) => Promise.resolve(routes[slug] ?? null)),
     forward: createForwarder({
       allowHosts: [origin, '127.0.0.1:1'],
@@ -163,5 +181,56 @@ describe('refusals and failures', () => {
     const res = request(app).post('/shop').set('transfer-encoding', 'chunked').type('text');
     res.write('x'.repeat(2000));
     await res.expect(413);
+  });
+});
+
+describe('rate limiting', () => {
+  const rejected = { allowed: false, remaining: 0, retryAfterMs: 2500, resetMs: 9000, delayMs: 0 };
+  const broken: Limiter = () => Promise.reject(new Error('redis down'));
+
+  it('answers 429 with retry information and does not call the upstream', async () => {
+    const res = await request(gateway({}, { limiter: () => Promise.resolve(rejected) }))
+      .get('/shop')
+      .expect(429);
+    expect(res.headers).toMatchObject({
+      'retry-after': '3',
+      'ratelimit-limit': '10',
+      'ratelimit-remaining': '0',
+      'ratelimit-reset': '9',
+    });
+  });
+
+  it('rejects or allows during a limiter outage, as the API is configured', async () => {
+    await request(gateway({ failOpen: false }, { limiter: broken }))
+      .get('/shop')
+      .expect(503);
+    await request(gateway({ failOpen: true }, { limiter: broken }))
+      .get('/shop')
+      .expect(201);
+  });
+
+  it('holds a delayed request before forwarding it', async () => {
+    const slow: Limiter = () =>
+      Promise.resolve({ ...rejected, allowed: true, retryAfterMs: 0, delayMs: 120 });
+    const began = Date.now();
+    await request(gateway({}, { limiter: slow }))
+      .get('/shop')
+      .expect(201);
+    expect(Date.now() - began).toBeGreaterThanOrEqual(110);
+  });
+
+  it('identifies clients by forwarded address only from a trusted proxy', async () => {
+    const keys: string[] = [];
+    const spy: Limiter = (name, key, rule) => {
+      keys.push(key);
+      return allowAll(name, key, rule);
+    };
+    for (const trustProxy of [undefined, 'loopback'] as const) {
+      await request(gateway({}, { limiter: spy, ...(trustProxy ? { trustProxy } : {}) }))
+        .get('/shop')
+        .set('x-forwarded-for', '203.0.113.7');
+    }
+    expect(keys[0]).not.toContain('203.0.113.7');
+    expect(keys[1]).toBe('api-1:203.0.113.7');
   });
 });

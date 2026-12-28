@@ -41,6 +41,9 @@ importers:
       '@gateflow/http':
         specifier: workspace:*
         version: link:../../packages/http
+      '@gateflow/rate-limiter':
+        specifier: workspace:*
+        version: link:../../packages/rate-limiter
       '@gateflow/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -195,6 +198,10 @@ importers:
         version: 5.0.6
 
   packages/rate-limiter:
+    dependencies:
+      ioredis:
+        specifier: ^6
+        version: 6.2.0
     devDependencies:
       tsx:
         specifier: ^4

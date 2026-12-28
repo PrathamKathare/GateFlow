@@ -42,6 +42,8 @@ export function projectRouter(deps: ProjectDependencies): Router {
     limit: 60,
     windowMs: 60_000,
     key: (_req, res) => currentUser(res).id,
+    // Settings must stay changeable during a Redis outage, e.g. to switch an API to fail-open.
+    failOpen: true,
   });
   router.use(async (req, res, next) => {
     if (req.method === 'GET') next();

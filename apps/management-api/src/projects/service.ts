@@ -20,6 +20,7 @@ const apiFields = {
   upstreamUrl: true,
   enabled: true,
   timeoutMs: true,
+  failOpen: true,
 } as const;
 
 /** A readable prefix plus random characters: unique without asking the user to choose. */
@@ -103,13 +104,14 @@ export function projectService(
     ) {
       const where = { id, projectId, project: { ownerId } };
       if ((await database.api.count({ where })) === 0) throw notFound();
-      const { name, timeoutMs, enabled, upstreamUrl } = input;
+      const { name, timeoutMs, enabled, upstreamUrl, failOpen } = input;
       const api = await database.api.update({
         where: { id },
         data: {
           ...(name === undefined ? {} : { name }),
           ...(timeoutMs === undefined ? {} : { timeoutMs }),
           ...(enabled === undefined ? {} : { enabled }),
+          ...(failOpen === undefined ? {} : { failOpen }),
           ...(upstreamUrl === undefined ? {} : { upstreamUrl: await checkUpstream(upstreamUrl) }),
         },
         select: apiFields,

@@ -42,4 +42,11 @@ export function requestHeaders(headers: IncomingHttpHeaders, client: Client): Ou
 
 export const responseHeaders = (headers: IncomingHttpHeaders): OutgoingHttpHeaders =>
   // One tenant's upstream must not set cookies on the shared gateway hostname.
-  without(headers, ['set-cookie', 'x-request-id']);
+  // The gateway's own rate-limit headers must not be replaced by the upstream's.
+  without(headers, [
+    'set-cookie',
+    'x-request-id',
+    'ratelimit-limit',
+    'ratelimit-remaining',
+    'ratelimit-reset',
+  ]);

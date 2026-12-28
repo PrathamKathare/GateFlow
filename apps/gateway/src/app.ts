@@ -4,6 +4,7 @@ import express, { type Express } from 'express';
 import type { Logger } from 'pino';
 import type { RouteCache } from './config-cache.js';
 import type { createForwarder } from './forward.js';
+import { enforceLimit, type Limiter, type Policy } from './rate-limit.js';
 
 // /<slug><path>?<query>. The raw text is kept, so nothing is re-encoded on the way.
 const TARGET = /^\/([a-z0-9-]{1,64})(\/[^?#]*)?(\?.*)?$/;
@@ -15,11 +16,25 @@ interface Dependencies {
   checks: Record<string, Check>;
   routes: RouteCache;
   forward: ReturnType<typeof createForwarder>;
+  limiter: Limiter;
+  policy: Policy;
+  /** Which proxies may tell us the client's address. */
+  trustProxy?: false | 'loopback' | 'uniquelocal';
+  /** Shown in a response header, to see which instance answered. */
+  instanceId?: string | undefined;
 }
 
-export function createGateway({ logger, checks, routes, forward }: Dependencies): Express {
+export function createGateway(deps: Dependencies): Express {
+  const { logger, checks, routes, forward, limiter, policy, instanceId } = deps;
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', deps.trustProxy ?? false);
+  if (instanceId) {
+    app.use((_req, res, next) => {
+      res.setHeader('x-gateway-instance', instanceId);
+      next();
+    });
+  }
   app.use(requestLogger(logger));
   // Slugs always carry a random suffix, so none can collide with /health.
   app.use('/health', healthRouter('gateway', checks));
@@ -44,7 +59,15 @@ export function createGateway({ logger, checks, routes, forward }: Dependencies)
       next();
       return;
     }
-    await forward(req, res, route, `${path}${query}`, String(res.getHeader('x-request-id')));
+    if (!(await enforceLimit(limiter, policy, route, req, res))) return;
+    await forward(
+      req,
+      res,
+      route,
+      `${path}${query}`,
+      String(res.getHeader('x-request-id')),
+      req.ip ?? 'unknown',
+    );
   });
 
   app.use(notFound);

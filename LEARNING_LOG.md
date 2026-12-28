@@ -25,6 +25,9 @@ Phase 6: hop-by-hop headers; streaming and backpressure with `pipe`; connection 
 
 Phase 7: the five algorithms; lazy refill; integer scaling to avoid float drift; pure functions for exact testing; why correct logic still races when storage is read and written separately.
 
+Phase 8: atomic Lua scripts; differential testing; fail-open vs fail-closed; retries and double counting; key expiry.
+Debugging: 600 simultaneous requests lost 192. Nginx logged only answered ones and hid the warning by default; `worker_connections` (512) was the cause, confirmed by raising it.
+
 Questions to answer in your own words:
 1. Limit is 100/min, three gateways each count in memory. What can one client get through, and what does the answer depend on?
 2. Two gateways run `GET`, compare, then `SET`. Limit 100, counter at 99. Write the interleaving that admits both.

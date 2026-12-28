@@ -1,5 +1,6 @@
 import { createDatabase } from '@gateflow/db';
 import { redactedPaths } from '@gateflow/http';
+import { createRedisLimiter } from '@gateflow/rate-limiter';
 import { CONFIG_CHANNEL } from '@gateflow/shared';
 import { Redis } from 'ioredis';
 import { pino } from 'pino';
@@ -16,7 +17,7 @@ const routes = createRouteCache(
   (slug) =>
     database.api.findUnique({
       where: { slug },
-      select: { upstreamUrl: true, enabled: true, timeoutMs: true },
+      select: { id: true, upstreamUrl: true, enabled: true, timeoutMs: true, failOpen: true },
     }),
   {
     onStale: (error) => {
@@ -27,8 +28,11 @@ const routes = createRouteCache(
 
 const redis = new Redis(settings.REDIS_URL, {
   enableOfflineQueue: false,
-  maxRetriesPerRequest: 1,
-  commandTimeout: 1000,
+  maxRetriesPerRequest: 0,
+  // Re-sending after a reconnect could count one request twice.
+  autoResendUnfulfilledCommands: false,
+  // Every request waits on this, so give up quickly.
+  commandTimeout: 250,
 });
 // A subscribed connection cannot run other commands, so it gets its own.
 const subscriber = new Redis(settings.REDIS_URL);
@@ -51,6 +55,10 @@ subscriber.on('message', (_channel, slug) => {
 const app = createGateway({
   logger,
   routes,
+  limiter: createRedisLimiter(redis),
+  policy: settings.policy,
+  trustProxy: settings.trustProxy,
+  instanceId: settings.INSTANCE_ID,
   forward: createForwarder({
     allowHosts: settings.allowHosts,
     maxBodyBytes: settings.MAX_BODY_BYTES,

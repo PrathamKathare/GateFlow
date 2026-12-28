@@ -107,6 +107,41 @@ describe('projects and APIs', () => {
     await ada.patch(`/api/projects/${projectId}/apis/${id}`).send(bad).expect(400);
   });
 
+  it('lets signed-in users change settings while Redis is unreachable', async () => {
+    const ada = await signedIn('ada@example.test');
+    const projectId = await createProject(ada);
+    const { id } = await createApi(ada, projectId);
+
+    // Nothing listens on port 1, so every command fails.
+    const offline = new Redis('redis://127.0.0.1:1', {
+      enableOfflineQueue: false,
+      maxRetriesPerRequest: 0,
+    });
+    offline.on('error', () => undefined);
+    const degraded = createApp({
+      logger: pino({ level: 'silent' }),
+      checks: {},
+      auth: authRouter({ ...shared, redis: offline }),
+      projects: projectRouter({ ...shared, redis: offline, upstreamAllowHosts: [] }),
+    });
+    const login = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'ada@example.test', password: 'a long test password' });
+    const cookie = login.get('set-cookie')?.[0] ?? '';
+
+    await request(degraded)
+      .patch(`/api/projects/${projectId}/apis/${id}`)
+      .set('cookie', cookie)
+      .send({ failOpen: true })
+      .expect(200);
+    // Sign-in stays closed: it protects passwords.
+    await request(degraded)
+      .post('/api/auth/login')
+      .send({ email: 'a@b.co', password: 'x' })
+      .expect(503);
+    offline.disconnect();
+  });
+
   it('rejects unknown fields and malformed IDs', async () => {
     const ada = await signedIn('ada@example.test');
     await ada.post('/api/projects').send({ name: 'x', ownerId: 'someone' }).expect(400);

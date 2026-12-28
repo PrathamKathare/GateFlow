@@ -12,5 +12,8 @@
   },
   "devDependencies": {
     "tsx": "^4"
+  },
+  "dependencies": {
+    "ioredis": "^6"
   }
 }

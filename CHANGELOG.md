@@ -11,3 +11,5 @@
 - Added projects and APIs with ownership checks, SSRF-safe upstream validation and the dashboard screens.
 - Added the API gateway, route cache with live invalidation, sample FastAPI upstream and shared HTTP package.
 - Added the five rate-limiting algorithms, a comparison script and `docs/rate-limiting.md`.
+- Added Redis Lua limiters, gateway enforcement with rate-limit headers, per-API outage behaviour and a three-gateway cluster behind Nginx.
+- Fixed: settings could not be changed during a Redis outage; Nginx dropped connections under bursts.

@@ -61,6 +61,7 @@ export function createForwarder({ allowHosts, maxBodyBytes, resolve }: ForwardOp
     route: Route,
     rest: string,
     requestId: string,
+    clientAddress: string,
   ): Promise<void> {
     const base = new URL(route.upstreamUrl);
     const protocol = base.protocol === 'https:' ? 'https:' : 'http:';
@@ -78,7 +79,7 @@ export function createForwarder({ allowHosts, maxBodyBytes, resolve }: ForwardOp
         method: req.method,
         path: `${base.pathname.replace(/\/$/, '')}${rest}` || '/',
         headers: requestHeaders(req.headers, {
-          address: req.socket.remoteAddress ?? 'unknown',
+          address: clientAddress,
           host: req.headers.host,
           protocol: 'encrypted' in req.socket ? 'https' : 'http',
           requestId,
