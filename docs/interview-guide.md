@@ -98,6 +98,6 @@ reasoning, not a measurement.
 **What would you do next?** Circuit breaker, data retention, CORS, backups, a CI pipeline, and a load
 test on separate machines.
 
-**What did you build yourself?** Answer honestly: this project was implemented with an AI assistant.
-Say which parts you have since studied, changed or rebuilt, and be able to defend them. Rebuilding one
-algorithm and its Lua script yourself is a good way to prepare.
+**What did you build yourself?** Answer honestly, including which tools helped. Say which parts you
+have studied, changed or rebuilt, and be able to defend them. Rebuilding one algorithm and its Lua
+script yourself is a good way to prepare.

@@ -36,20 +36,9 @@ the 3D planet (developer's decision, 2026-12-29; see `docs/design/ascend-referen
 GateFlow's. The dashboard favours density and readability. No invented testimonials, logos, uptime or
 production claims.
 
-## Learning modes
-**Current mode (2026-12-28, developer's choice):** Claude implements everything and explains each step in detail. The developer may take any piece back at any time. The modes and the lists below apply only when they do.
-
-- **A, Mentor:** explain, small example, build a piece together, small exercise.
-- **B, Collaborative:** break down the problem, developer writes selected functions, review and debug.
-- **C, Challenge:** requirements and acceptance criteria, developer implements, review and defend decisions.
-
-Move from A to C as understanding grows. For important code explain: problem, mechanism, inputs/outputs, edge cases, failure modes, alternatives, reason for choice.
-
-## Developer implements
-Fixed-window logic, sliding-window calculations, token-bucket refill, leaky bucket, policy matching, Lua scripts, API key validation, request forwarding, request identity extraction, error responses, analytics aggregation, concurrency tests.
-
-## Claude may scaffold
-Workspace and tooling config, Docker Compose, Express/Next.js bootstrapping, UI layout and styling, CRUD boilerplate (after one example is understood), sample upstreams, seed scripts, Grafana provisioning.
+## Learning goals
+Be able to explain, debug and extend every important part: problem, mechanism, edge cases, failure
+modes, alternatives and the reason for each choice.
 
 ## Git
 Small focused commits, feature branches, review diffs before merging, pull requests, safe reverts.
