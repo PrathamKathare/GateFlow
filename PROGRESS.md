@@ -62,4 +62,4 @@ Phase 14 (2026-12-29): production setup rehearsed on this machine. Not deployed:
 
 Phase 15 (2026-12-29): README, architecture update and interview guide.
 
-Deployed 2026-12-29: services healthy and the site reaches the API. A full sign-up to playground run on the live site is still to be done.
+Deployed 2026-12-29: services healthy and the site reaches the API. Live test 2026-12-29: project, API, 5-per-minute policy (5 of 20 passed, 15 got 429), analytics matched, keyless calls refused. A call with a real API key is still to be done on the live site.
