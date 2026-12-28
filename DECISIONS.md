@@ -97,3 +97,11 @@ One Redis gives exact counting across gateways. It does not promise exactly-once
 One policy applies: names the key > longer path prefix > names the method > stricter rate > ID. No match: gateway default. Paths are percent-decoded and slashes collapsed before matching. Policies are replaced, not edited.
 
 Alternative considered: apply every matching policy. Rejected for now: several counters per request and harder to explain to users.
+
+## D23. Analytics storage
+- The gateway sums requests in memory per API, route and minute, and every 10 s adds the totals to PostgreSQL with one upsert each, safe across instances.
+- Latency is a fixed-bucket histogram: buckets add up across minutes and instances; percentiles are estimates.
+- A failed write is dropped, not retried, to avoid counting twice.
+- Route labels mask IDs and are capped per API per minute; callers without a valid key cannot create them.
+- Latency covers forwarded requests only, including upstream time and any leaky-bucket delay.
+- Rejected alternatives: one row per request (write per request, fast growth); Redis counters plus a worker (more moving parts).

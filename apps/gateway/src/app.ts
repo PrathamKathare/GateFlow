@@ -1,14 +1,24 @@
 import { errorHandler, healthRouter, notFound, requestLogger, type Check } from '@gateflow/http';
 import { AppError } from '@gateflow/shared';
-import express, { type Express } from 'express';
+import express, { type Express, type Response } from 'express';
 import type { Logger } from 'pino';
 import type { Authenticate } from './auth.js';
 import type { Cache, Route } from './config-cache.js';
 import type { createForwarder } from './forward.js';
 import { matchingPath, selectPolicy } from './policy.js';
 import { enforceLimit, type Limiter, type Policy } from './rate-limit.js';
+import { routeLabel, type Outcome, type Stats } from './stats.js';
 
 // /<slug><path>?<query>. The raw text is kept, so nothing is re-encoded on the way.
+function outcomeOf(res: Response): Outcome {
+  // The client left before an answer was sent.
+  if (!res.writableFinished) return 'clientError';
+  // Only the gateway's own refusal; a 429 from the upstream is an upstream answer.
+  if (res.locals['rateLimited']) return 'limited';
+  if (res.statusCode >= 500) return 'serverError';
+  return res.statusCode >= 400 ? 'clientError' : 'ok';
+}
+
 const TARGET = /^\/([a-z0-9-]{1,64})(\/[^?#]*)?(\?.*)?$/;
 // `.` and `..` segments, plain or percent-encoded, could escape the upstream's base path.
 const DOT_SEGMENT = /(^|\/|%2f)(\.|%2e){1,2}($|\/|%2f)|\\|%5c/i;
@@ -26,6 +36,7 @@ interface Dependencies {
   trustProxy?: false | 'loopback' | 'uniquelocal';
   /** Shown in a response header, to see which instance answered. */
   instanceId?: string | undefined;
+  stats?: Pick<Stats, 'record'> | undefined;
 }
 
 export function createGateway(deps: Dependencies): Express {
@@ -45,6 +56,7 @@ export function createGateway(deps: Dependencies): Express {
 
   // No body parser: bodies are streamed straight through.
   app.use(async (req, res, next) => {
+    const began = performance.now();
     const match = TARGET.exec(req.url);
     const [, slug, path = '', query = ''] = match ?? [];
     if (!slug) {
@@ -63,6 +75,16 @@ export function createGateway(deps: Dependencies): Express {
       next();
       return;
     }
+    let forwarded = false;
+    res.once('close', () => {
+      deps.stats?.record({
+        apiId: route.id,
+        // Callers without a valid key do not get to create route names.
+        route: res.statusCode === 401 && !forwarded ? '(refused)' : routeLabel(req.method, path),
+        outcome: outcomeOf(res),
+        latencyMs: forwarded && res.writableFinished ? performance.now() - began : undefined,
+      });
+    });
     const key = route.requireKey
       ? await authenticate(req.headers['x-api-key'], route.projectId)
       : undefined;
@@ -85,6 +107,7 @@ export function createGateway(deps: Dependencies): Express {
     const caller = key ? `key:${key.counterId}` : `ip:${req.ip ?? 'unknown'}`;
     const counter = `${matched?.id ?? route.id}:${caller}`;
     if (!(await enforceLimit(limiter, policy, counter, route.failOpen, req, res))) return;
+    forwarded = true;
     await forward(
       req,
       res,

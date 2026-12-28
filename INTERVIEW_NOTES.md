@@ -28,3 +28,5 @@ Answers are added in the developer's own words after the relevant phase.
 - Why HMAC for API keys but Argon2id for passwords?
 - How can a path-based rate limit be bypassed, and how do you prevent it?
 - What must rotation preserve?
+- Why can't you average percentiles from different servers, and what do you store instead?
+- How do you stop URL paths from creating unlimited rows?

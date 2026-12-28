@@ -13,9 +13,9 @@ const links = [
   ['/dashboard/apis', 'APIs'],
   ['/dashboard/keys', 'API keys'],
   ['/dashboard/limits', 'Rate limits'],
+  ['/dashboard/analytics', 'Analytics'],
   ['/dashboard/projects', 'Projects'],
 ] as const;
-const upcoming = ['Analytics'];
 
 export function Shell({
   projects,
@@ -49,11 +49,6 @@ export function Shell({
             >
               {label}
             </Link>
-          ))}
-          {upcoming.map((label) => (
-            <span key={label} className="px-3 py-2 text-sm text-muted-2 max-md:hidden">
-              {label} <span className="text-xs">(soon)</span>
-            </span>
           ))}
         </nav>
       </aside>

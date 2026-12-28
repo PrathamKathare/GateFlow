@@ -3,12 +3,13 @@ import type { AddressInfo } from 'node:net';
 import { generateApiKey, hashApiKey } from '@gateflow/shared/api-key';
 import { pino } from 'pino';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createGateway } from './app.js';
 import { createAuthenticator, type KeyRecord } from './auth.js';
 import { createCache, type Route } from './config-cache.js';
 import { createForwarder, type ResolveAll } from './forward.js';
 import type { Limiter } from './rate-limit.js';
+import type { Sample } from './stats.js';
 
 const SECRET = 'test-secret';
 const keyTable = new Map<string, KeyRecord>();
@@ -76,9 +77,13 @@ const allowAll: Limiter = () =>
 interface Extras {
   limiter?: Limiter;
   trustProxy?: 'loopback';
+  samples?: Sample[];
 }
 
-function gateway(overrides: Partial<Route> = {}, { limiter = allowAll, trustProxy }: Extras = {}) {
+function gateway(
+  overrides: Partial<Route> = {},
+  { limiter = allowAll, trustProxy, samples }: Extras = {},
+) {
   const base: Route = {
     id: 'api-1',
     projectId: 'p1',
@@ -107,6 +112,15 @@ function gateway(overrides: Partial<Route> = {}, { limiter = allowAll, trustProx
       keys: createCache<KeyRecord>((hash) => Promise.resolve(keyTable.get(hash) ?? null)),
     }),
     ...(trustProxy ? { trustProxy } : {}),
+    ...(samples
+      ? {
+          stats: {
+            record: (sample: Sample) => {
+              samples.push(sample);
+            },
+          },
+        }
+      : {}),
     routes: createCache<Route>((slug) => Promise.resolve(routes[slug] ?? null)),
     forward: createForwarder({
       allowHosts: [origin, '127.0.0.1:1'],
@@ -315,5 +329,35 @@ describe('API keys', () => {
     }
     expect(counters[0]).toMatch(/^api-1:key:/);
     expect(counters[0]).not.toBe(counters[1]);
+  });
+});
+
+describe('traffic statistics', () => {
+  const refused = () =>
+    Promise.resolve({
+      allowed: false,
+      remaining: 0,
+      retryAfterMs: 1000,
+      resetMs: 1000,
+      delayMs: 0,
+    });
+
+  it('records forwarded, rate-limited and unauthorised requests differently', async () => {
+    const samples: Sample[] = [];
+    await request(gateway({}, { samples })).get('/shop/orders/7').expect(201);
+    await request(gateway({}, { samples, limiter: refused }))
+      .get('/shop')
+      .expect(429);
+    await request(gateway({ requireKey: true }, { samples }))
+      .get('/shop/secret')
+      .expect(401);
+
+    await vi.waitFor(() => {
+      expect(samples).toHaveLength(3);
+    });
+    expect(samples[0]).toMatchObject({ apiId: 'api-1', route: 'GET /orders/:id', outcome: 'ok' });
+    expect(samples[0]?.latencyMs).toBeGreaterThan(0);
+    expect(samples[1]).toMatchObject({ outcome: 'limited', latencyMs: undefined });
+    expect(samples[2]).toMatchObject({ outcome: 'clientError', route: '(refused)' });
   });
 });

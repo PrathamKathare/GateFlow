@@ -88,3 +88,6 @@ Unit and integration tests sit beside the code they cover.
 
 ## Request checks in the gateway
 Route (cached) → API key (cached by hash) → one policy → Redis script → forward.
+
+## Analytics
+Gateway memory → (every 10 s) `request_stats` → management API sums by time bucket → dashboard (refreshes every 15 s).

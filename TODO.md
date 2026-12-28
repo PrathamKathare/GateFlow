@@ -1,7 +1,7 @@
 # GateFlow: TODO
 
-## Now (Phase 10)
-- [ ] Collect request counts, latency and rejections in the gateway; show them on the dashboard
+## Now (Phase 11)
+- [ ] Prometheus metrics, Grafana dashboard, structured logs, OpenTelemetry traces
 
 ## Later
 - [ ] Edge proxy that overwrites `X-Forwarded-For`, then enable proxy trust (Phase 14)
@@ -17,3 +17,5 @@
 - [ ] Path policies are case-sensitive; an upstream that ignores case (Express does) lets `/ORDERS` fall back to the default limit
 - [ ] No CORS support: browsers cannot call the gateway from another origin
 - [ ] Revoking a replacement leaves the older key valid until its grace period ends; say so in the UI
+- [ ] `request_stats` is never pruned: decide a retention period and add cleanup (Phase 14)
+- [ ] Stacked chart segments have no 2px gap between them

@@ -31,6 +31,9 @@ Debugging: 600 simultaneous requests lost 192. Nginx logged only answered ones a
 Phase 9: keyed hashing; showing a secret once; rotation with a grace period; policy precedence; normalising paths before matching.
 Two bugs found by tracing rotation by hand, after tests passed: the old key lost its limit, then the new key got a fresh allowance.
 
+Phase 10: pre-aggregation; histograms and percentiles; upserts that add; bounding label cardinality.
+Bug found only in the browser: a server component imported a value from a `'use client'` file and received a placeholder.
+
 Questions to answer in your own words:
 1. Limit is 100/min, three gateways each count in memory. What can one client get through, and what does the answer depend on?
 2. Two gateways run `GET`, compare, then `SET`. Limit 100, counter at 99. Write the interleaving that admits both.

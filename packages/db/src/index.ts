@@ -12,3 +12,4 @@ export function createDatabase(connectionString: string): Database {
 export function isUniqueViolation(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
 }
+export { addStats, type StatRow } from './stats.js';

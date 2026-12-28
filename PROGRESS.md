@@ -1,6 +1,8 @@
 # GateFlow: Progress
 
-**Current phase:** 9 complete. Next: 10 (analytics).
+**Current phase:** 10 complete. Next: 11 (observability).
+
+Phase 10 verified on 2026-12-29: 153 unit and 40 integration tests pass; 529 real requests recorded with the same status counts the sender saw.
 
 Phase 9 verified on 2026-12-29: 140 unit and 36 integration tests pass; keys, a per-route policy, rotation and revocation checked in the browser against the running gateway.
 
@@ -38,7 +40,7 @@ Mode: Claude implements and explains.
 | 7 | Algorithms | 1 (pure logic) | Done |
 | 8 | Distributed limiting | 6, 7 | Done |
 | 9 | API keys and policies | 8 | Done |
-| 10 | Analytics | 9 | Not started |
+| 10 | Analytics | 9 | Done |
 | 11 | Observability | 6 (best after 9) | Not started |
 | 12 | Security and resilience | 9 | Not started |
 | 13 | Testing and performance | 10, 11, 12 | Not started |

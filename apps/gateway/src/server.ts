@@ -1,4 +1,4 @@
-import { createDatabase } from '@gateflow/db';
+import { addStats, createDatabase } from '@gateflow/db';
 import { redactedPaths } from '@gateflow/http';
 import { createRedisLimiter } from '@gateflow/rate-limiter';
 import { CONFIG_CHANNEL, LAST_USED_HASH } from '@gateflow/shared';
@@ -10,6 +10,7 @@ import { createCache, type Route } from './config-cache.js';
 import { createForwarder } from './forward.js';
 import type { PolicyRecord } from './policy.js';
 import { loadSettings } from './settings.js';
+import { createStats } from './stats.js';
 
 const settings = loadSettings(process.env);
 const logger = pino({ level: settings.LOG_LEVEL, redact: redactedPaths });
@@ -107,8 +108,17 @@ function onUse(keyId: string): void {
   redis.hset(LAST_USED_HASH, keyId, now).catch(() => recorded.delete(keyId));
 }
 
+const stats = createStats({
+  save: (row) => addStats(database, row),
+  onError: (error, lost) => {
+    logger.warn({ err: error, lostRows: lost }, 'could not save traffic statistics');
+  },
+});
+setInterval(() => void stats.flush(), 10_000).unref();
+
 const app = createGateway({
   logger,
+  stats,
   routes,
   limiter: createRedisLimiter(redis),
   defaultPolicy: settings.defaultPolicy,
@@ -139,7 +149,10 @@ function shutdown(signal: string): void {
   server.close(() => {
     redis.disconnect();
     subscriber.disconnect();
-    void database.$disconnect().then(() => process.exit(0));
+    void stats
+      .flush()
+      .then(() => database.$disconnect())
+      .then(() => process.exit(0));
   });
 }
 process.once('SIGINT', shutdown);

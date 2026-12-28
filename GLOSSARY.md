@@ -29,3 +29,6 @@
 - **HMAC:** a hash that needs a secret key to compute.
 - **Key rotation:** replacing a secret while the old one still works briefly.
 - **Precedence:** the rule for which of several matching settings wins.
+- **p95 latency:** 95% of requests were at least this fast.
+- **Cardinality:** how many distinct values a label can take.
+- **Upsert:** insert a row, or update it if it already exists.

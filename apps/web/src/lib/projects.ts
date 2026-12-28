@@ -60,3 +60,37 @@ export async function loadWorkspace(searchParams: Promise<{ project?: string }>)
     : [];
   return { projects, project, apis };
 }
+
+interface Outcomes {
+  ok: number;
+  limited: number;
+  clientError: number;
+  serverError: number;
+}
+
+export interface Analytics {
+  range: '1h' | '24h' | '7d';
+  bucketSeconds: number;
+  totals: Outcomes & {
+    total: number;
+    errorRate: number | null;
+    peakPerSecond: number;
+    averageMs: number | null;
+    p95Ms: number | null;
+    p99Ms: number | null;
+  };
+  series: (Outcomes & { time: string; p95Ms: number | null })[];
+  routes: {
+    api: string;
+    route: string;
+    requests: number;
+    limited: number;
+    errors: number;
+    averageMs: number | null;
+  }[];
+}
+
+export function loadAnalytics(projectId: string, range: string, apiId: string) {
+  const query = new URLSearchParams({ range, ...(apiId ? { apiId } : {}) });
+  return serverGet<Analytics>(`/projects/${projectId}/analytics?${query.toString()}`);
+}

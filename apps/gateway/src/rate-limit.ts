@@ -38,6 +38,7 @@ export async function enforceLimit(
   res.setHeader('ratelimit-remaining', decision.remaining);
   res.setHeader('ratelimit-reset', seconds(decision.resetMs));
   if (!decision.allowed) {
+    res.locals['rateLimited'] = true;
     res.setHeader('retry-after', Math.max(1, seconds(decision.retryAfterMs)));
     throw new AppError(429, 'RATE_LIMITED', 'Too many requests. Please slow down.');
   }

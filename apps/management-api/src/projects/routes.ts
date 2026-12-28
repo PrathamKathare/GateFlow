@@ -7,6 +7,7 @@ import { currentUser, requireAuth, type CookieSettings } from '../auth/middlewar
 import { csrfProtection } from '../http/csrf.js';
 import { rateLimit } from '../http/rate-limit.js';
 import { parseInput } from '../http/validate.js';
+import { analyticsQuerySchema, analyticsService } from './analytics.js';
 import { keyService } from './keys.js';
 import { policySchema, policyService, togglePolicySchema } from './policies.js';
 import {
@@ -50,6 +51,7 @@ export function projectRouter(deps: ProjectDependencies): Router {
     onChange: () => publish('*'),
   });
   const policies = policyService(database, publish);
+  const summarise = analyticsService(database);
   const router = Router();
 
   router.use(csrfProtection(webOrigin), cookieParser(), requireAuth(database, cookie));
@@ -104,6 +106,11 @@ export function projectRouter(deps: ProjectDependencies): Router {
     const ids = [param(req, 'projectId'), param(req, 'apiId')] as const;
     await service.removeApi(currentUser(res).id, ...ids);
     res.status(204).end();
+  });
+
+  router.get('/:projectId/analytics', async (req, res) => {
+    const query = parseInput(analyticsQuerySchema, req.query);
+    res.json(await summarise(currentUser(res).id, param(req, 'projectId'), query));
   });
 
   router.get('/:projectId/keys', async (req, res) => {

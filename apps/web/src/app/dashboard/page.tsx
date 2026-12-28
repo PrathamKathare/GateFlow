@@ -37,7 +37,13 @@ export default async function OverviewPage({
       <section className="card p-5!">
         <h2 className="font-semibold">Traffic and gateway health</h2>
         <p className="mt-2 text-sm text-muted">
-          Traffic charts and gateway health will appear here once analytics are collected.
+          <Link
+            className="text-accent"
+            href={`/dashboard/analytics${project ? `?project=${project.id}` : ''}`}
+          >
+            Open analytics
+          </Link>{' '}
+          to see requests, rate limiting, latency and whether the gateway is healthy.
         </p>
       </section>
     </div>

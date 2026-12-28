@@ -57,6 +57,7 @@ model Api {
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
   project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
   policies    Policy[]
+  stats       RequestStat[]
 
   @@index([projectId])
   @@map("apis")
@@ -100,4 +101,22 @@ model Policy {
 
   @@index([apiId])
   @@map("policies")
+}
+
+// Totals per minute, not one row per request.
+model RequestStat {
+  apiId        String   @map("api_id") @db.Uuid
+  minute       DateTime @db.Timestamptz(3)
+  route        String
+  ok           Int
+  limited      Int
+  clientError  Int      @map("client_error")
+  serverError  Int      @map("server_error")
+  latencyCount Int      @map("latency_count")
+  latencySum   Float    @map("latency_sum")
+  histogram    Int[]
+  api          Api      @relation(fields: [apiId], references: [id], onDelete: Cascade)
+
+  @@id([apiId, minute, route])
+  @@map("request_stats")
 }
