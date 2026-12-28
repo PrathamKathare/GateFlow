@@ -9,7 +9,7 @@
 Do the steps in order. Sign up to each with your GitHub account.
 
 ## 1. Database: Neon
-1. https://neon.com → new project, region close to you (for India: Singapore).
+1. https://neon.com → new project, region **Singapore**.
 2. **Connect** → turn **Connection pooling off** → copy the connection string.
 
 It contains a password: paste it only into the host's settings, never into the repository or a chat.
@@ -20,9 +20,8 @@ It contains a password: paste it only into the host's settings, never into the r
    For `WEB_ORIGIN` enter `https://example.com` for now.
 3. Deploy, then note the three `https://….onrender.com` addresses.
 
-If your services are in a different region from the database, every uncached lookup is slower. Set
-`region: singapore` on each service in `render.yaml` before creating the blueprint if you chose
-Singapore.
+`render.yaml` places every service in Singapore. If you change it, keep the database and all the
+services in one region.
 
 ## 3. Website: Vercel
 1. https://vercel.com → **Add New → Project** → import the repository.

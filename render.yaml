@@ -17,6 +17,7 @@ services:
   - type: keyvalue
     name: gateflow-redis
     plan: free
+    region: singapore
     # Reachable only from your own services.
     ipAllowList: []
     maxmemoryPolicy: noeviction
@@ -25,6 +26,7 @@ services:
     name: gateflow-api
     runtime: node
     plan: free
+    region: singapore
     # Migrations run on every build; applying none is harmless.
     buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm --filter @gateflow/db exec prisma migrate deploy
     startCommand: cd apps/management-api && node --import tsx src/server.ts
@@ -47,6 +49,7 @@ services:
     name: gateflow-gateway
     runtime: node
     plan: free
+    region: singapore
     buildCommand: pnpm install --frozen-lockfile --prod=false
     startCommand: cd apps/gateway && node --import tsx src/server.ts
     healthCheckPath: /health/live
@@ -68,6 +71,7 @@ services:
     name: gateflow-upstream
     runtime: docker
     plan: free
+    region: singapore
     dockerfilePath: ./services/sample-upstream/Dockerfile
     dockerContext: ./services/sample-upstream
     envVars:
