@@ -21,3 +21,4 @@
 - Added the playground, documentation page and a fuller dashboard overview.
 - Added a Playwright end-to-end test and k6 load tests.
 - Added production images, a Compose setup with HTTPS and a deployment guide.
+- Added the README and interview guide; brought the documents up to date.

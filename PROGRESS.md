@@ -1,6 +1,6 @@
 # GateFlow: Progress
 
-**Current phase:** 10 complete. Next: 11 (observability).
+**Current phase:** all 15 complete on 2026-12-29. Not deployed. Next: TODO.md.
 
 Landing page rebuilt to the Ascend template on 2026-12-29 (performance not yet measured).
 
@@ -43,15 +43,13 @@ Mode: Claude implements and explains.
 | 8 | Distributed limiting | 6, 7 | Done |
 | 9 | API keys and policies | 8 | Done |
 | 10 | Analytics | 9 | Done |
-| 11 | Observability | 6 (best after 9) | Not started |
-| 12 | Security and resilience | 9 | Not started |
-| 13 | Testing and performance | 10, 11, 12 | Not started |
-| 14 | Deployment | 13 | Not started |
-| 15 | Documentation and interviews | all | Not started |
+| 11 | Observability | 6 (best after 9) | Done |
+| 12 | Security and resilience | 9 | Done |
+| 13 | Testing and performance | 10, 11, 12 | Done |
+| 14 | Deployment | 13 | Done |
+| 15 | Documentation and interviews | all | Done |
 
 Not deferred to later phases: tests (from Phase 2), structured logging (from Phase 2), SSRF protection (Phases 5 and 6; Phase 12 only audits it).
-
-Until Phase 9, the gateway limits by client IP or a fixed test policy.
 
 Phase 11 (2026-12-29): metrics, Grafana and traces verified against the three-gateway cluster.
 
@@ -62,3 +60,5 @@ Playground, docs and overview verified in the browser on 2026-12-29.
 Phase 13 (2026-12-29): end-to-end test passed; load tests recorded in docs/testing.md.
 
 Phase 14 (2026-12-29): production setup rehearsed on this machine. Not deployed: that needs a server and domain.
+
+Phase 15 (2026-12-29): README, architecture update and interview guide.

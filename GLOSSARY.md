@@ -32,3 +32,7 @@
 - **p95 latency:** 95% of requests were at least this fast.
 - **Cardinality:** how many distinct values a label can take.
 - **Upsert:** insert a row, or update it if it already exists.
+- **Span / trace:** one timed step, and all the steps of one request.
+- **Least privilege:** give each component only the access its job needs.
+- **TLS termination:** the point where HTTPS is decrypted.
+- **Content-Security-Policy:** a header listing where a page may load things from.

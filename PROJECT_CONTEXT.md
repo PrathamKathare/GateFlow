@@ -31,12 +31,10 @@ Explain any proposed stack change before making it.
 - **Observability:** request, rejection, latency, error, Redis, upstream and health metrics; no high-cardinality labels; no sensitive data.
 
 ## Design direction
-The visual reference is the GetLayers "Ascend: Scale Smarter, Not Harder" prompt (**not yet added to the repo**). Translate it to Next.js; ignore its single-file vanilla/Three.js implementation.
-- Palette start: bg `#04060f`, secondary `#060a18`, text `#f3f6ff`, muted `#9aa6c4`, accent `#5df0a8`, secondary accent `#2fd38a`, translucent navy glass.
-- Restraint: subtle scroll reveals and hover states. No tunnel or flythrough. Globe optional, only if it justifies its cost.
-- Dashboard favours density and readability over expression.
-- No invented testimonials, logos, uptime or production claims.
-- Hero: "Control Your APIs. Scale Without Limits."
+The landing page follows the GetLayers "Ascend: Scale Smarter, Not Harder" template exactly, including
+the 3D planet (developer's decision, 2026-12-29; see `docs/design/ascend-reference.md`). The wording is
+GateFlow's. The dashboard favours density and readability. No invented testimonials, logos, uptime or
+production claims.
 
 ## Learning modes
 **Current mode (2026-12-28, developer's choice):** Claude implements everything and explains each step in detail. The developer may take any piece back at any time. The modes and the lists below apply only when they do.

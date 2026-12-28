@@ -3,7 +3,7 @@
 ## What is defended
 | Threat | Defence |
 |---|---|
-| Stolen database: passwords, sessions, keys | scrypt password hashes; only hashes of session tokens and API keys (HMAC with a server secret) |
+| Stolen database: passwords, sessions, keys | Argon2id password hashes; only hashes of session tokens and API keys (HMAC with a server secret) |
 | Cross-site request forgery | SameSite cookie, Origin check, JSON-only writes |
 | Script injection, framing | React escaping, Content-Security-Policy, X-Frame-Options |
 | Upstream URL used to reach internal services (SSRF) | address checks on save and again on every new connection; no redirects followed |

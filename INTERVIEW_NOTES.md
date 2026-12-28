@@ -1,6 +1,6 @@
 # GateFlow: Interview Notes
 
-Answers are added in the developer's own words after the relevant phase.
+Answers are added in the developer's own words. Model answers: [docs/interview-guide.md](docs/interview-guide.md).
 
 - Why separate the control plane from the data plane?
 - Why does in-memory rate limiting fail with several instances?

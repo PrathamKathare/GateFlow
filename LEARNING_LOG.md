@@ -34,6 +34,15 @@ Two bugs found by tracing rotation by hand, after tests passed: the old key lost
 Phase 10: pre-aggregation; histograms and percentiles; upserts that add; bounding label cardinality.
 Bug found only in the browser: a server component imported a value from a `'use client'` file and received a placeholder.
 
+Phase 11: metrics (numbers over time), traces (one request's steps) and logs answer different questions; label cardinality.
+
+Phase 12: least privilege; limiting failures without a round trip per request; Content-Security-Policy.
+
+Phase 13: end-to-end tests with real services; what a load test on one machine can and cannot claim.
+Debugging: `tsx watch` hangs when another program launches it; a connection left idle during a long step was reused after it died.
+
+Phase 14: TLS termination, one trusted proxy, migrations as a one-shot job.
+
 Questions to answer in your own words:
 1. Limit is 100/min, three gateways each count in memory. What can one client get through, and what does the answer depend on?
 2. Two gateways run `GET`, compare, then `SET`. Limit 100, counter at 99. Write the interleaving that admits both.

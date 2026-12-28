@@ -61,30 +61,27 @@ sequenceDiagram
 
 ## Monorepo layout (pnpm workspaces)
 ```
-gateflow/
-  apps/
-    web/              Next.js: public site and dashboard
-    management-api/   Express control plane
-    gateway/          Express data plane
-  packages/
-    shared/           Types, runtime schemas, error format, upstream address checks
-    http/             Request logging, error handling, health endpoints
-    db/               Prisma schema, migrations, client
-    rate-limiter/     Algorithm interface, implementations, Lua
-  services/
-    sample-upstream/  FastAPI test targets
-  infra/              Compose support, Prometheus, Grafana, load balancer
-  tests/
-    e2e/              Playwright
-    load/             k6
+apps/web              Next.js: public site and dashboard
+apps/management-api   Express control plane
+apps/gateway          Express data plane
+packages/shared       Error format, API keys, upstream address checks, latency histograms
+packages/http         Logging, errors, health, metrics, tracing
+packages/db           Prisma schema, migrations, client
+packages/rate-limiter Algorithms and their Lua scripts
+services/sample-upstream  FastAPI test target
+infra/                Nginx, Caddy, Prometheus, Grafana, database role
+e2e/  load/           Playwright and k6
 ```
 Apps may import packages. Packages never import apps. Apps never import each other.
 Unit and integration tests sit beside the code they cover.
 
-## Open design points (settled in their phases)
-- Config distribution and revocation delay (Phase 6/9)
-- Longest delay a leaky-bucket policy may add (Phase 9)
-- Analytics storage and percentile method (Phase 10)
+## Settled behaviour
+| Question | Answer |
+|---|---|
+| How does configuration reach gateways? | cached 10 s, cleared early by Redis pub/sub |
+| Longest leaky-bucket delay | capped by `MAX_DELAY_MS` |
+| Percentiles | estimated from latency histograms |
+| Redis unavailable | per API: fail open or closed |
 
 ## Request checks in the gateway
 Route (cached) → API key (cached by hash) → one policy → Redis script → forward.
