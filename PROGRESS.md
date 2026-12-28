@@ -1,6 +1,9 @@
 # GateFlow: Progress
 
-**Current phase:** 2 complete. Next: 3 (database and authentication).
+**Current phase:** 3 complete. Next: 4 (frontend and public website).
+
+Phase 3 verified on 2026-12-28: 24 unit tests and 9 integration tests pass; signup, me, logout and login checked on the live server.
+Resource ownership checks (authorization between users) arrive with projects in Phase 5.
 
 Phase 2 verified on 2026-12-28: `pnpm check` passes (24 tests); management API ran against real PostgreSQL and Redis, readiness returned 503 while Redis was stopped and recovered. A live PostgreSQL outage was not tried (covered by a fake in tests).
 
@@ -12,7 +15,7 @@ Mode: Claude implements and explains.
 | 0 | Planning | none | Done |
 | 1 | Repository and environment | 0 | Done |
 | 2 | Backend foundation | 1 | Done |
-| 3 | Database and authentication | 2 | Not started |
+| 3 | Database and authentication | 2 | Done |
 | 4 | Frontend and public website | 1 (auth pages: 3) | Not started |
 | 5 | Dashboard and projects | 3, 4 | Not started |
 | 6 | Gateway foundation | 5 | Not started |

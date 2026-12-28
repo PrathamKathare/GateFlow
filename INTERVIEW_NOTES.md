@@ -10,3 +10,6 @@ Answers are added in the developer's own words after the relevant phase.
 - Why are passwords and API keys hashed differently?
 - Why are liveness and readiness separate endpoints?
 - Why does `createApp` receive its dependencies instead of importing them?
+- How do you stop two simultaneous signups creating duplicate accounts?
+- Why does logout work immediately here but not with a plain JWT?
+- Why does the login limiter fail closed?

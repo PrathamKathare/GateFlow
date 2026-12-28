@@ -13,6 +13,9 @@ Input validation: `parseInt("4000abc")` is 4000 and `Number("")` is 0, so check 
 
 Phase 2: validate config at startup; liveness vs readiness; dependency injection (`createApp` takes its checks, so tests need no database); time out every dependency call; request IDs tie a response to its log line.
 
+Phase 3: slow hashes for passwords, fast hashes for random tokens; HttpOnly, SameSite, CSRF; unique index instead of check-then-insert; atomic INCR+PEXPIRE in Lua (a first fixed window); account enumeration and timing.
+Bug found by tests: a bodiless POST sends `Content-Length: 0`, so logout was rejected with 415.
+
 Questions to answer in your own words:
 1. Limit is 100/min, three gateways each count in memory. What can one client get through, and what does the answer depend on?
 2. Two gateways run `GET`, compare, then `SET`. Limit 100, counter at 99. Write the interleaving that admits both.

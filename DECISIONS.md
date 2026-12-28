@@ -39,3 +39,8 @@ PostgreSQL is published on 5434 and Redis on 6380 (5432, 5433 and 6379 are used 
 
 ## D11. Prisma 7.10.1, not 8
 Prisma 8 is a rebuilt product with different packages, and `@prisma/client` still tags 7 as latest. Use matched 7.10.1 with the `pg` driver adapter.
+
+## D12. Authentication details
+Sessions last 7 days, not extended on use. CSRF: SameSite=Lax, Origin check, JSON-only bodies.
+Login limits: 30 per address and 5 per address+email in 15 minutes; fail closed if Redis is down.
+Signup reports a taken email (409). This reveals that an account exists; hiding it needs email verification, which the project does not have.

@@ -2,6 +2,8 @@ import { createDatabase } from '@gateflow/db';
 import { Redis } from 'ioredis';
 import { pino } from 'pino';
 import { createApp } from './app.js';
+import { cookieSettings } from './auth/middleware.js';
+import { authRouter } from './auth/routes.js';
 import { loadConfig } from './config.js';
 import { redactedPaths } from './http/logging.js';
 
@@ -21,6 +23,12 @@ redis.on('error', (error) => {
 
 const app = createApp({
   logger,
+  auth: authRouter({
+    database,
+    redis,
+    cookie: cookieSettings(config.NODE_ENV === 'production'),
+    webOrigin: config.WEB_ORIGIN,
+  }),
   checks: {
     postgres: () => database.$queryRaw`SELECT 1`,
     redis: () => redis.ping(),

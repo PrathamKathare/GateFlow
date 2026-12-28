@@ -16,3 +16,6 @@
 - **Liveness:** is the process running? Failing it causes a restart.
 - **Readiness:** can it serve traffic now? Failing it removes the instance from the load balancer.
 - **Middleware:** a function that runs on a request before or after the route handler.
+- **CSRF:** another site makes your browser send a request that carries your cookie.
+- **Migration:** a versioned script that changes the database schema.
+- **Account enumeration:** learning which emails are registered from a system's responses.

@@ -1,0 +1,11 @@
+import { z } from 'zod';
+
+const email = z.string().trim().toLowerCase().pipe(z.email().max(254));
+
+export const signupSchema = z.object({
+  email,
+  // Length matters more than symbol rules. The maximum bounds the cost of hashing.
+  password: z.string().min(12, 'Use at least 12 characters.').max(128),
+});
+
+export const loginSchema = z.object({ email, password: z.string().min(1).max(128) });
