@@ -3,6 +3,8 @@
 A distributed API gateway and rate limiter. Register an upstream API, issue keys, set limits, and
 watch the traffic. Built as a learning project.
 
+**Live demo:** https://gate-flow-kappa.vercel.app (free hosting: the first visit can take a minute to wake).
+
 ```mermaid
 flowchart LR
   Client[API client] --> LB[Load balancer] --> G[3 gateways] --> Up[Your API]
@@ -54,7 +56,7 @@ sample upstream). Create a key, then try it in the Playground.
 | [docs/interview-guide.md](docs/interview-guide.md) | questions and answers about the design |
 
 ## Status
-Runs locally and the production setup has been rehearsed, but it is not deployed. It has had no
+Deployed on free tiers as a demo (Vercel, Render, Neon). It has had no
 independent security review. Open items are in [TODO.md](TODO.md).
 
 The landing page follows the GetLayers "Ascend" template and loads its 3D assets from their storage;

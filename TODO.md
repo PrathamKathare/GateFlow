@@ -11,7 +11,5 @@
 - [ ] Before deploying: confirm the planet assets may be reused, and host them ourselves
 - [ ] Measure landing page frame rate and load time on a visible window and a phone
 - [ ] Circuit breaker for failing upstreams (optional)
-- [ ] Deploy: needs a server and domain (developer)
 
-- [ ] Push to GitHub and add the repository link to the site (developer decides)
 - [ ] CI pipeline running `pnpm check` and the tests

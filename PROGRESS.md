@@ -61,3 +61,5 @@ Phase 13 (2026-12-29): end-to-end test passed; load tests recorded in docs/testi
 Phase 14 (2026-12-29): production setup rehearsed on this machine. Not deployed: that needs a server and domain.
 
 Phase 15 (2026-12-29): README, architecture update and interview guide.
+
+Deployed 2026-12-29: services healthy and the site reaches the API. A full sign-up to playground run on the live site is still to be done.
