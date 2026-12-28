@@ -7,7 +7,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "typecheck": "pnpm -r typecheck && tsc -p tests/tsconfig.json --noEmit",
+    "typecheck": "pnpm -r typecheck && tsc -p tests/tsconfig.json --noEmit && tsc -p e2e/tsconfig.json",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -20,11 +20,13 @@
     "db:generate": "pnpm --filter @gateflow/db generate",
     "dev": "pnpm --parallel --filter \"./apps/*\" dev",
     "cluster:up": "docker compose --profile cluster up -d --build --wait",
-    "observe:up": "docker compose --profile observability up -d --wait"
+    "observe:up": "docker compose --profile observability up -d --wait",
+    "e2e": "playwright test -c e2e/playwright.config.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10",
-    "@types/node": "^24",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
     "eslint": "^10",
     "eslint-config-prettier": "^10",
     "prettier": "^3",

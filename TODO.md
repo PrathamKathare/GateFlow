@@ -2,8 +2,6 @@
 
 ## Later
 - [ ] Edge proxy that overwrites `X-Forwarded-For`, then enable proxy trust (Phase 14)
-- [ ] Playwright tests for signup and login
-- [ ] Install k6 (needed for Phase 13)
 - [ ] Delete the `.broken` Docker folders under AppData\Local (developer's call)
 - [ ] Gateway readiness fails when Redis is down, which would pull fail-open instances out of an orchestrator; revisit (Phase 14)
 - [ ] Click through the outage dropdown in a browser

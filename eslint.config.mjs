@@ -33,7 +33,7 @@ export default tseslint.config(
   },
   {
     // Plain Node scripts, with no type information to check against.
-    files: ['scripts/**/*.mjs'],
+    files: ['scripts/**/*.mjs', 'load/**/*.mjs'],
     languageOptions: {
       globals: {
         process: 'readonly',
@@ -42,6 +42,11 @@ export default tseslint.config(
         setTimeout: 'readonly',
       },
     },
+  },
+  {
+    // k6 passes settings in this global.
+    files: ['load/**/*.js'],
+    languageOptions: { globals: { __ENV: 'readonly' } },
   },
   prettier,
 );
