@@ -50,6 +50,7 @@ sample upstream). Create a key, then try it in the Playground.
 | [docs/security.md](docs/security.md) | threats, defences, known gaps |
 | [docs/observability.md](docs/observability.md) | metrics, traces, logs |
 | [docs/deployment.md](docs/deployment.md) | production setup |
+| [docs/deploy-free.md](docs/deploy-free.md) | free hosting with Vercel, Render and Neon |
 | [docs/interview-guide.md](docs/interview-guide.md) | questions and answers about the design |
 
 ## Status

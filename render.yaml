@@ -1,0 +1,75 @@
+# Free hosting on Render: management API, gateway, sample upstream and Redis.
+# The website goes on Vercel and PostgreSQL on Neon. Steps: docs/deploy-free.md
+envVarGroups:
+  - name: gateflow-shared
+    envVars:
+      - key: API_KEY_SECRET
+        generateValue: true
+      - key: NODE_VERSION
+        value: '24'
+      - key: NODE_ENV
+        value: production
+      # Metrics need a private port and a Prometheus server, which the free plan has not.
+      - key: METRICS_PORT
+        value: '0'
+
+services:
+  - type: keyvalue
+    name: gateflow-redis
+    plan: free
+    # Reachable only from your own services.
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+
+  - type: web
+    name: gateflow-api
+    runtime: node
+    plan: free
+    # Migrations run on every build; applying none is harmless.
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm --filter @gateflow/db exec prisma migrate deploy
+    startCommand: cd apps/management-api && node --import tsx src/server.ts
+    healthCheckPath: /health/live
+    envVars:
+      - fromGroup: gateflow-shared
+      - key: MANAGEMENT_API_PORT
+        value: '10000'
+      - key: DATABASE_URL
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: gateflow-redis
+          property: connectionString
+
+  - type: web
+    name: gateflow-gateway
+    runtime: node
+    plan: free
+    buildCommand: pnpm install --frozen-lockfile --prod=false
+    startCommand: cd apps/gateway && node --import tsx src/server.ts
+    healthCheckPath: /health/live
+    envVars:
+      - fromGroup: gateflow-shared
+      - key: GATEWAY_PORT
+        value: '10000'
+      - key: GATEWAY_HOST
+        value: 0.0.0.0
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: gateflow-redis
+          property: connectionString
+
+  - type: web
+    name: gateflow-upstream
+    runtime: docker
+    plan: free
+    dockerfilePath: ./services/sample-upstream/Dockerfile
+    dockerContext: ./services/sample-upstream
+    envVars:
+      - key: PORT
+        value: '8001'
