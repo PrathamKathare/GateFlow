@@ -72,3 +72,7 @@ Saving-time checks do not stop DNS rebinding. The gateway must check the address
 
 ## D18. `packages/http`
 Logging, error handling and health endpoints shared by both services. Logs omit query strings and request headers.
+
+## D19. Algorithm design
+Pure functions with integer arithmetic; rejected requests consume nothing. Leaky bucket is the queue
+(delaying) form, because the rejecting form decides the same as a token bucket.

@@ -1,8 +1,9 @@
 # GateFlow: TODO
 
-## Now (Phase 7)
-- [ ] Common limiter interface, then fixed window, sliding log, sliding counter, token bucket, leaky bucket
-- [ ] Decide leaky bucket variant: reject or delay
+## Now (Phase 8)
+- [ ] Lua scripts matching the five pure functions, using Redis time
+- [ ] Gateway enforcement, rate-limit headers, leaky-bucket delay
+- [ ] Configurable fail-open / fail-closed, several instances behind Nginx
 
 ## Later
 - [ ] Edge proxy that overwrites `X-Forwarded-For`, then enable proxy trust (Phase 14)

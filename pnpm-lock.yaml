@@ -194,6 +194,12 @@ importers:
         specifier: ^5
         version: 5.0.6
 
+  packages/rate-limiter:
+    devDependencies:
+      tsx:
+        specifier: ^4
+        version: 4.23.16
+
   packages/shared: {}
 
 packages:

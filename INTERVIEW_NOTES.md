@@ -19,3 +19,6 @@ Answers are added in the developer's own words after the relevant phase.
 - What happens to traffic when the management API is down? When PostgreSQL is down?
 - Which headers must a proxy not forward, and why drop cookies here?
 - Why not retry a failed upstream request?
+- Compare the five algorithms. When would you choose each?
+- How can a fixed window admit twice its limit? How does a sliding counter over-admit?
+- How does a token bucket refill without a timer?
