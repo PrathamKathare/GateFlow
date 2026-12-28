@@ -13,3 +13,4 @@ Answers are added in the developer's own words after the relevant phase.
 - How do you stop two simultaneous signups creating duplicate accounts?
 - Why does logout work immediately here but not with a plain JWT?
 - Why does the login limiter fail closed?
+- Why is `X-Forwarded-For` unsafe to trust, and when is it safe?

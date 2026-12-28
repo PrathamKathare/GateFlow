@@ -44,3 +44,12 @@ Prisma 8 is a rebuilt product with different packages, and `@prisma/client` stil
 Sessions last 7 days, not extended on use. CSRF: SameSite=Lax, Origin check, JSON-only bodies.
 Login limits: 30 per address and 5 per address+email in 15 minutes; fail closed if Redis is down.
 Signup reports a taken email (409). This reveals that an account exists; hiding it needs email verification, which the project does not have.
+
+## D13. Forwarded client addresses are not trusted by default
+Next.js rewrites pass a client's `X-Forwarded-For` through, so trusting it let anyone reset rate limits.
+`TRUST_PROXY=false` by default. Cost: behind the rewrite, all web users share one address, so the per-address limit is shared and someone could lock an account out for 15 minutes.
+Deployment must put a proxy in front that overwrites the header (Phase 14).
+
+## D14. Web design and auth calls
+Ascend is a visual reference only (`docs/design/`): CSS horizon and stars, no 3D or smooth-scroll library, CSS scroll reveal.
+The browser reaches the API through a same-origin Next.js rewrite; server components ask `/api/auth/me`.

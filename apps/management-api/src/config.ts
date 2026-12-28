@@ -6,6 +6,7 @@ const schema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'silent']).default('info'),
   MANAGEMENT_API_PORT: z.string().optional(),
   WEB_ORIGIN: z.url().default('http://localhost:3000'),
+  TRUST_PROXY: z.enum(['false', 'loopback']).default('false'),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   REDIS_URL: z.url({ protocol: /^rediss?$/ }),
 });

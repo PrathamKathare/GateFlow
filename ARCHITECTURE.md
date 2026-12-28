@@ -35,6 +35,8 @@ flowchart LR
 
 Separation gives independent scaling, fault isolation and a smaller attack surface.
 
+The browser calls only the Next.js origin; `/api/*` is rewritten to the management API.
+
 ## Request flow
 ```mermaid
 sequenceDiagram

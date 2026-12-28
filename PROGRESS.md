@@ -1,6 +1,9 @@
 # GateFlow: Progress
 
-**Current phase:** 3 complete. Next: 4 (frontend and public website).
+**Current phase:** 4 complete. Next: 5 (dashboard and projects).
+
+Phase 4 verified on 2026-12-28: production build succeeds; 24 unit and 10 integration tests pass; landing page, redirect, signup and sign-out checked in a browser; phone width has no horizontal overflow.
+No automated browser tests yet (Playwright). Documentation page not built, so it is not linked.
 
 Phase 3 verified on 2026-12-28: 24 unit tests and 9 integration tests pass; signup, me, logout and login checked on the live server.
 Resource ownership checks (authorization between users) arrive with projects in Phase 5.
@@ -16,7 +19,7 @@ Mode: Claude implements and explains.
 | 1 | Repository and environment | 0 | Done |
 | 2 | Backend foundation | 1 | Done |
 | 3 | Database and authentication | 2 | Done |
-| 4 | Frontend and public website | 1 (auth pages: 3) | Not started |
+| 4 | Frontend and public website | 1 (auth pages: 3) | Done |
 | 5 | Dashboard and projects | 3, 4 | Not started |
 | 6 | Gateway foundation | 5 | Not started |
 | 7 | Algorithms | 1 (pure logic) | Not started |

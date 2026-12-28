@@ -1,0 +1,90 @@
+@import 'tailwindcss';
+
+/* Design tokens. See docs/design/ascend-reference.md */
+@theme {
+  --color-bg: #04060f;
+  --color-bg-2: #060a18;
+  --color-ink: #f3f6ff;
+  --color-muted: #9aa6c4;
+  /* Lightened from #6b7796 so small text meets contrast guidance. */
+  --color-muted-2: #7f8aab;
+  --color-line: rgb(150 175 230 / 0.12);
+  --color-line-strong: rgb(150 175 230 / 0.22);
+  --color-accent: #5df0a8;
+  --color-accent-2: #2fd38a;
+  --color-accent-ink: #032018;
+  --color-glass: rgb(12 18 38 / 0.55);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+@layer components {
+  .page-width {
+    @apply mx-auto w-full max-w-[1180px] px-5 sm:px-6;
+  }
+  .card {
+    @apply rounded-[18px] border border-line bg-glass p-7;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold tracking-[0.18em] text-accent uppercase;
+  }
+  .heading {
+    @apply mt-4 text-3xl font-extrabold tracking-tight text-balance sm:text-5xl;
+  }
+  .accent-text {
+    @apply bg-linear-to-b from-accent to-accent-2 bg-clip-text text-transparent;
+  }
+}
+
+/* A faint static starfield and the top edge of a planet: all CSS, nothing to download. */
+.stars {
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, #cfe0ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 70% 60%, #cfe0ff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 40% 80%, #cfe0ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 90% 15%, #cfe0ff 50%, transparent 51%);
+  background-size:
+    310px 290px,
+    230px 270px,
+    410px 370px,
+    190px 210px;
+  opacity: 0.45;
+}
+.horizon {
+  width: max(150%, 1100px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 0%, #10234f 0%, #060a18 28%, #04060f 55%);
+  border-top: 1px solid rgb(193 250 255 / 0.45);
+  box-shadow: 0 -20px 90px -10px rgb(58 108 255 / 0.55);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  .enter {
+    animation: rise 0.7s cubic-bezier(0.22, 0.7, 0.2, 1) both;
+    animation-delay: var(--delay, 0ms);
+  }
+  /* Browsers without scroll-driven animation just show the content. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}

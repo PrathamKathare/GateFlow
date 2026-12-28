@@ -17,7 +17,8 @@
     "infra:down": "docker compose down",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "db:migrate": "pnpm --filter @gateflow/db exec prisma migrate dev",
-    "db:generate": "pnpm --filter @gateflow/db generate"
+    "db:generate": "pnpm --filter @gateflow/db generate",
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev"
   },
   "devDependencies": {
     "@eslint/js": "^10",

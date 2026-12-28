@@ -23,6 +23,7 @@ redis.on('error', (error) => {
 
 const app = createApp({
   logger,
+  trustProxy: config.TRUST_PROXY === 'loopback' ? 'loopback' : false,
   auth: authRouter({
     database,
     redis,

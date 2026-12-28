@@ -8,12 +8,17 @@ export interface AppDependencies {
   logger: Logger;
   checks: Record<string, Check>;
   auth?: Router;
+  /** Which proxy may tell us the client's address. None by default. */
+  trustProxy?: false | 'loopback';
 }
 
 /** Builds the app without listening or connecting, so tests can inject fakes. */
-export function createApp({ logger, checks, auth }: AppDependencies): Express {
+export function createApp({ logger, checks, auth, trustProxy = false }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
+  // X-Forwarded-For is client-controlled unless a proxy in front overwrites it.
+  // The Next.js rewrite does not, so trusting it would let anyone reset their rate limit.
+  app.set('trust proxy', trustProxy);
   app.use(requestLogger(logger));
   app.use(express.json({ limit: '100kb' }));
   app.use('/health', healthRouter(checks));

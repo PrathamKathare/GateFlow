@@ -1,12 +1,13 @@
 # GateFlow: TODO
 
-## Now (Phase 4)
-- [ ] Developer provides the Ascend GetLayers prompt (`docs/design/`)
-- [ ] Next.js, Tailwind, shadcn/ui, design tokens, landing page, auth pages
-- [ ] Proxy `/api` through Next.js; then set Express `trust proxy` so login limits see the real client address
+## Now (Phase 5)
+- [ ] Project and API models, ownership checks, SSRF-safe upstream validation
+- [ ] Dashboard layout and project/API screens with loading, empty, success and error states
 
 ## Later
-- [ ] Add the Ascend GetLayers prompt to `docs/design/` (needed before Phase 4)
-- [ ] Install k6 (needed for Phase 13)
-- [ ] Delete `run.broken`, `run.broken2` and `docker-secrets-engine.broken` under AppData\Local once Docker has stayed healthy (developer's call)
+- [ ] Edge proxy that overwrites `X-Forwarded-For`, then enable proxy trust (Phase 14)
+- [ ] Playwright tests for signup and login
+- [ ] Documentation pages and playground; GitHub link once a repository exists
 - [ ] Delete expired session rows periodically
+- [ ] Install k6 (needed for Phase 13)
+- [ ] Delete the `.broken` Docker folders under AppData\Local (developer's call)

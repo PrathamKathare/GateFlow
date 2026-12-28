@@ -111,6 +111,15 @@ describe('protections', () => {
     expect(Number(blocked?.headers['retry-after'])).toBeGreaterThan(0);
   });
 
+  it('cannot be reset by forging X-Forwarded-For', async () => {
+    const statuses: number[] = [];
+    for (let i = 1; i <= 7; i++) {
+      const res = await post('/login', account).set('x-forwarded-for', `10.0.0.${String(i)}`);
+      statuses.push(res.status);
+    }
+    expect(statuses.slice(5)).toEqual([429, 429]);
+  });
+
   it('refuses cross-site and form-encoded writes', async () => {
     await post('/signup', account).set('origin', 'https://evil.example').expect(403);
     await request(app).post('/api/auth/signup').type('form').send(account).expect(415);

@@ -6,3 +6,5 @@
 - Set up the Git repository, pnpm workspace, TypeScript, lint, format, test tooling and Docker Compose.
 - Added the management API foundation: config validation, common error format, request IDs, redacted structured logs, liveness and readiness endpoints, Prisma and Redis connections.
 - Added users and sessions tables, signup, login, logout, `me`, CSRF protection, auth rate limits and integration tests.
+- Added the Next.js site: landing page, signup, sign-in, protected dashboard placeholder, and same-origin API proxy.
+- Fixed: forged `X-Forwarded-For` headers could bypass login rate limits.
