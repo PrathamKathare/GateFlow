@@ -1,0 +1,29 @@
+# GateFlow: Progress
+
+**Current phase:** 1 complete. Next: 2 (backend foundation).
+
+Phase 1 verified on 2026-12-28: `pnpm check` passes (15 tests); PostgreSQL 18 (port 5434) and Redis 8 (port 6380) run healthy and answer queries.
+Mode: Claude implements and explains.
+
+| Phase | Name | Depends on | Status |
+|---|---|---|---|
+| 0 | Planning | none | Done |
+| 1 | Repository and environment | 0 | Done |
+| 2 | Backend foundation | 1 | Not started |
+| 3 | Database and authentication | 2 | Not started |
+| 4 | Frontend and public website | 1 (auth pages: 3) | Not started |
+| 5 | Dashboard and projects | 3, 4 | Not started |
+| 6 | Gateway foundation | 5 | Not started |
+| 7 | Algorithms | 1 (pure logic) | Not started |
+| 8 | Distributed limiting | 6, 7 | Not started |
+| 9 | API keys and policies | 8 | Not started |
+| 10 | Analytics | 9 | Not started |
+| 11 | Observability | 6 (best after 9) | Not started |
+| 12 | Security and resilience | 9 | Not started |
+| 13 | Testing and performance | 10, 11, 12 | Not started |
+| 14 | Deployment | 13 | Not started |
+| 15 | Documentation and interviews | all | Not started |
+
+Not deferred to later phases: tests (from Phase 2), structured logging (from Phase 2), SSRF protection (Phases 5 and 6; Phase 12 only audits it).
+
+Until Phase 9, the gateway limits by client IP or a fixed test policy.

@@ -1,0 +1,38 @@
+# GateFlow: Decisions
+
+D1 to D8 **accepted** by the developer on 2026-12-28.
+
+## D1. pnpm workspaces
+Why: strict dependency resolution catches undeclared imports, `workspace:*` links, fast shared store. Already installed (9.15.9).
+Alternatives: npm workspaces (hoisting hides missing dependencies), Turborepo/Nx (add later only if builds become slow).
+
+## D2. Separate gateway and management API processes
+Why: different load, latency and failure needs. Cost: config must travel between them.
+
+## D3. Gateway configuration
+Gateway reads PostgreSQL (read-only role), caches in memory with a short TTL; management API publishes invalidations on Redis pub/sub.
+Pub/sub can lose messages, so the TTL is the upper bound on staleness, including key revocation.
+Alternatives: query per request (slow, DB becomes a hot dependency); config snapshots pushed to Redis (more moving parts); gateway calls management API (couples the data plane to the control plane).
+
+## D4. Hashing
+Passwords: Argon2id (slow by design, passwords are guessable).
+API keys: long random value, stored as HMAC-SHA-256 with a server secret plus a visible prefix. Fast, indexable, and brute force is infeasible at that entropy.
+
+## D5. Sessions
+Opaque random token in an HttpOnly, Secure, SameSite cookie; hashed session row in PostgreSQL. Instantly revocable. Web proxies `/api` so the browser sees one origin; CSRF protection is still required.
+Alternative: JWT (revocation needs extra state).
+
+## D6. Time source for limits
+Use Redis `TIME` inside Lua so gateway clock drift cannot change decisions.
+
+## D7. Load balancer
+Nginx only to spread traffic across several gateway instances (Phase 8). Not before.
+
+## D8. No 3D globe initially
+A static or CSS network visual for the hero. Revisit after the landing page works.
+
+## D9. TypeScript 6.0, not 7
+`typescript-eslint` 8.77 supports TypeScript below 6.1. Revisit when it supports 7.
+
+## D10. Local ports and Redis memory policy
+PostgreSQL is published on 5434 and Redis on 6380 (5432, 5433 and 6379 are used by other local services), bound to 127.0.0.1. Redis uses `noeviction` so memory pressure causes visible errors, not silently reset limits.

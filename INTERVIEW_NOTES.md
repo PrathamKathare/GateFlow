@@ -1,0 +1,10 @@
+# GateFlow: Interview Notes
+
+Answers are added in the developer's own words after the relevant phase.
+
+- Why separate the control plane from the data plane?
+- Why does in-memory rate limiting fail with several instances?
+- Why is `GET` then `SET` unsafe, and why does a Lua script fix it?
+- What happens when Redis is down, and who chose that behaviour?
+- How long can a revoked key keep working, and why?
+- Why are passwords and API keys hashed differently?

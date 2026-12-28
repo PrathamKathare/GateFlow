@@ -1,0 +1,17 @@
+# GateFlow: Learning Log
+
+"Introduced" means explained, not yet practised.
+
+## 2026-12-28, Phase 0
+Introduced: control plane vs data plane; why counters must be shared across gateway instances; config staleness versus lookup cost.
+
+Also introduced (Phase 1): Compose healthchecks, loopback-only port binding, Redis eviction policy.
+
+Debugging case, Docker would not start: CLI could not connect, engine stopped, dialog and log named a socket it could not remove. Stale socket files; renaming their folders fixed it. Fixing one revealed the next. Then a port conflict: another project's containers restarted with the engine.
+
+Input validation: `parseInt("4000abc")` is 4000 and `Number("")` is 0, so check the whole string first.
+
+Questions to answer in your own words:
+1. Limit is 100/min, three gateways each count in memory. What can one client get through, and what does the answer depend on?
+2. Two gateways run `GET`, compare, then `SET`. Limit 100, counter at 99. Write the interleaving that admits both.
+3. The management API is down for an hour. What still works, and what does not?
