@@ -20,11 +20,8 @@ export function SiteNav() {
         <a className="hover:text-ink" href="/#features">
           Features
         </a>
-        <a className="hover:text-ink" href="/#platform">
-          Platform
-        </a>
-        <a className="hover:text-ink" href="/#architecture">
-          Architecture
+        <a className="hover:text-ink" href="/#solutions">
+          Solutions
         </a>
       </div>
       <div className="flex items-center gap-3">
@@ -46,7 +43,6 @@ export function SiteFooter() {
         <Brand />
         <div className="flex flex-wrap gap-6">
           <a href="/#features">Features</a>
-          <a href="/#architecture">Architecture</a>
           <Link href="/about">About</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
