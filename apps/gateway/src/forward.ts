@@ -4,6 +4,7 @@ import https from 'node:https';
 import { isIP, type LookupFunction } from 'node:net';
 import { pipeline, Transform } from 'node:stream';
 import { AppError } from '@gateflow/shared';
+import { context, propagation } from '@opentelemetry/api';
 import { isPublicAddress } from '@gateflow/shared/upstream';
 import type { Route } from './config-cache.js';
 import { requestHeaders, responseHeaders } from './headers.js';
@@ -72,18 +73,21 @@ export function createForwarder({ allowHosts, maxBodyBytes, resolve }: ForwardOp
     if (Number(req.headers['content-length'] ?? 0) > maxBodyBytes) throw tooLarge();
 
     return new Promise((done, fail) => {
+      const headers = requestHeaders(req.headers, {
+        address: clientAddress,
+        host: req.headers.host,
+        protocol: 'encrypted' in req.socket ? 'https' : 'http',
+        requestId,
+      });
+      // Lets the upstream join this trace. Does nothing when tracing is off.
+      propagation.inject(context.active(), headers);
       const upstream = (protocol === 'https:' ? https : http).request({
         protocol,
         hostname,
         port: base.port,
         method: req.method,
         path: `${base.pathname.replace(/\/$/, '')}${rest}` || '/',
-        headers: requestHeaders(req.headers, {
-          address: clientAddress,
-          host: req.headers.host,
-          protocol: 'encrypted' in req.socket ? 'https' : 'http',
-          requestId,
-        }),
+        headers,
         agent: (isAllowed ? allowed : guarded)[protocol],
         ...(isAllowed ? {} : { lookup }),
       });

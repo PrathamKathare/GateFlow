@@ -1,5 +1,5 @@
 import { createDatabase } from '@gateflow/db';
-import { redactedPaths } from '@gateflow/http';
+import { createRegistry, httpMetrics, redactedPaths, serveMetrics } from '@gateflow/http';
 import { Redis } from 'ioredis';
 import { pino } from 'pino';
 import { createApp } from './app.js';
@@ -22,8 +22,12 @@ redis.on('error', (error) => {
   logger.warn({ err: error }, 'redis connection error');
 });
 
+const registry = createRegistry('management-api');
+if (config.METRICS_PORT) serveMetrics(registry, config.METRICS_PORT, config.METRICS_HOST);
+
 const app = createApp({
   logger,
+  metrics: httpMetrics(registry),
   trustProxy: config.TRUST_PROXY === 'loopback' ? 'loopback' : false,
   auth: authRouter({
     database,

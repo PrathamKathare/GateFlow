@@ -1,5 +1,11 @@
 import { addStats, createDatabase } from '@gateflow/db';
-import { redactedPaths } from '@gateflow/http';
+import {
+  createRegistry,
+  redactedPaths,
+  serveMetrics,
+  startTracing,
+  traceFields,
+} from '@gateflow/http';
 import { createRedisLimiter } from '@gateflow/rate-limiter';
 import { CONFIG_CHANNEL, LAST_USED_HASH } from '@gateflow/shared';
 import { Redis } from 'ioredis';
@@ -8,12 +14,14 @@ import { createGateway } from './app.js';
 import { createAuthenticator, type KeyRecord } from './auth.js';
 import { createCache, type Route } from './config-cache.js';
 import { createForwarder } from './forward.js';
+import { gatewayMetrics } from './metrics.js';
 import type { PolicyRecord } from './policy.js';
 import { loadSettings } from './settings.js';
 import { createStats } from './stats.js';
 
 const settings = loadSettings(process.env);
-const logger = pino({ level: settings.LOG_LEVEL, redact: redactedPaths });
+const logger = pino({ level: settings.LOG_LEVEL, redact: redactedPaths, mixin: traceFields });
+const stopTracing = startTracing('gateway', settings.OTEL_EXPORTER_OTLP_ENDPOINT);
 const database = createDatabase(settings.DATABASE_URL);
 
 const onStale = (error: unknown) => {
@@ -116,9 +124,16 @@ const stats = createStats({
 });
 setInterval(() => void stats.flush(), 10_000).unref();
 
+const registry = createRegistry('gateway');
+const metrics = gatewayMetrics(registry, () => redis.status === 'ready');
+if (settings.METRICS_PORT) {
+  serveMetrics(registry, settings.METRICS_PORT, settings.GATEWAY_HOST);
+}
+
 const app = createGateway({
   logger,
   stats,
+  metrics,
   routes,
   limiter: createRedisLimiter(redis),
   defaultPolicy: settings.defaultPolicy,
@@ -152,6 +167,7 @@ function shutdown(signal: string): void {
     void stats
       .flush()
       .then(() => database.$disconnect())
+      .then(stopTracing)
       .then(() => process.exit(0));
   });
 }

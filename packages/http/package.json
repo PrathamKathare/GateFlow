@@ -11,9 +11,14 @@
   },
   "dependencies": {
     "@gateflow/shared": "workspace:*",
+    "@opentelemetry/api": "^1",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.303.0",
+    "@opentelemetry/resources": "^2",
+    "@opentelemetry/sdk-trace-node": "^2",
     "express": "^5",
     "pino": "^10",
-    "pino-http": "^11"
+    "pino-http": "^11",
+    "prom-client": "^15"
   },
   "devDependencies": {
     "@types/express": "^5"

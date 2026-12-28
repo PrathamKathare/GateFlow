@@ -16,6 +16,12 @@ const schema = z.object({
   RATE_LIMIT: z.coerce.number().int().default(100),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().default(60_000),
   RATE_LIMIT_BURST: z.coerce.number().int().optional(),
+  // Prometheus metrics, on a private port. 0 turns them off.
+  METRICS_PORT: z.coerce.number().int().min(0).max(65535).default(9464),
+  OTEL_EXPORTER_OTLP_ENDPOINT: z
+    .url()
+    .optional()
+    .or(z.literal('').transform(() => undefined)),
   API_KEY_SECRET: z.string().min(32),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   REDIS_URL: z.url({ protocol: /^rediss?$/ }),

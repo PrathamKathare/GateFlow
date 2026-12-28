@@ -52,3 +52,5 @@ Mode: Claude implements and explains.
 Not deferred to later phases: tests (from Phase 2), structured logging (from Phase 2), SSRF protection (Phases 5 and 6; Phase 12 only audits it).
 
 Until Phase 9, the gateway limits by client IP or a fixed test policy.
+
+Phase 11 (2026-12-29): metrics, Grafana and traces verified against the three-gateway cluster.

@@ -110,3 +110,8 @@ Alternative considered: apply every matching policy. Rejected for now: several c
 Supersedes the earlier "CSS only" choice, at the developer's request. Three.js pinned to 0.143.0 (the
 shader injection depends on it) and loaded after the page text. Cost: a heavier landing page and a
 dependency on remote assets. The dashboard is unaffected.
+
+## D25. Metrics on a private port, traces off by default
+Metrics reveal traffic and internals, so they are not routes on the public listener. Tracing is manual
+spans around the four gateway steps, not auto-instrumentation: fewer packages, and every span is one we
+can explain. Alternative: an OpenTelemetry collector between services and Jaeger; one hop is enough here.

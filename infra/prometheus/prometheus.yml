@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  # A target that is not running simply shows as down.
+  - job_name: gateway
+    static_configs:
+      # The three-gateway cluster, and a gateway started with `pnpm dev` on this machine.
+      - targets: ['gateway-a:9464', 'gateway-b:9464', 'gateway-c:9464', 'host.docker.internal:9464']
+  - job_name: management-api
+    static_configs:
+      - targets: ['host.docker.internal:9465']

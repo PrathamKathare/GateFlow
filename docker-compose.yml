@@ -64,6 +64,7 @@ services:
       RATE_LIMIT: ${RATE_LIMIT:-100}
       RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-60000}
       INSTANCE_ID: gateway-a
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -96,6 +97,37 @@ services:
       gateway-a: { condition: service_healthy }
       gateway-b: { condition: service_healthy }
       gateway-c: { condition: service_healthy }
+
+  # Metrics, dashboards and traces: `pnpm observe:up`.
+  prometheus:
+    profiles: [observability]
+    image: prom/prometheus:v3.5.0
+    ports:
+      - '127.0.0.1:9090:9090'
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+
+  grafana:
+    profiles: [observability]
+    image: grafana/grafana:12.1.0
+    ports:
+      - '127.0.0.1:3001:3000'
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?set it in .env}
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+  jaeger:
+    profiles: [observability]
+    image: jaegertracing/jaeger:2.10.0
+    ports:
+      - '127.0.0.1:16686:16686'
+      - '127.0.0.1:4318:4318'
 
 volumes:
   postgres-data:

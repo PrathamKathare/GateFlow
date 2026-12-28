@@ -14,12 +14,13 @@
     "test": "vitest run",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
     "infra:up": "docker compose up -d --wait",
-    "infra:down": "docker compose --profile cluster down",
+    "infra:down": "docker compose --profile cluster --profile observability down",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "db:migrate": "pnpm --filter @gateflow/db exec prisma migrate dev",
     "db:generate": "pnpm --filter @gateflow/db generate",
     "dev": "pnpm --parallel --filter \"./apps/*\" dev",
-    "cluster:up": "docker compose --profile cluster up -d --build --wait"
+    "cluster:up": "docker compose --profile cluster up -d --build --wait",
+    "observe:up": "docker compose --profile observability up -d --wait"
   },
   "devDependencies": {
     "@eslint/js": "^10",

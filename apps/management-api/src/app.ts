@@ -1,4 +1,4 @@
-import express, { type Express, type Router } from 'express';
+import express, { type Express, type RequestHandler, type Router } from 'express';
 import type { Logger } from 'pino';
 import { errorHandler, healthRouter, notFound, requestLogger, type Check } from '@gateflow/http';
 
@@ -9,6 +9,7 @@ export interface AppDependencies {
   projects?: Router;
   /** Which proxy may tell us the client's address. None by default. */
   trustProxy?: false | 'loopback';
+  metrics?: RequestHandler;
 }
 
 /** Builds the app without listening or connecting, so tests can inject fakes. */
@@ -18,6 +19,7 @@ export function createApp({
   auth,
   projects,
   trustProxy = false,
+  metrics,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -25,6 +27,7 @@ export function createApp({
   // The Next.js rewrite does not, so trusting it would let anyone reset their rate limit.
   app.set('trust proxy', trustProxy);
   app.use(requestLogger(logger));
+  if (metrics) app.use(metrics);
   app.use(express.json({ limit: '100kb' }));
   app.use('/health', healthRouter('management-api', checks));
   if (auth) app.use('/api/auth', auth);

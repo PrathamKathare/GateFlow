@@ -13,9 +13,11 @@
     "@gateflow/http": "workspace:*",
     "@gateflow/rate-limiter": "workspace:*",
     "@gateflow/shared": "workspace:*",
+    "@opentelemetry/api": "^1",
     "express": "^5",
     "ioredis": "^6",
     "pino": "^10",
+    "prom-client": "^15",
     "zod": "^4"
   },
   "devDependencies": {
