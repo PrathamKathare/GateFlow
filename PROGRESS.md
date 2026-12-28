@@ -2,6 +2,8 @@
 
 **Current phase:** 10 complete. Next: 11 (observability).
 
+Landing page rebuilt to the Ascend template on 2026-12-29 (performance not yet measured).
+
 Phase 10 verified on 2026-12-29: 153 unit and 40 integration tests pass; 529 real requests recorded with the same status counts the sender saw.
 
 Phase 9 verified on 2026-12-29: 140 unit and 36 integration tests pass; keys, a per-route policy, rotation and revocation checked in the browser against the running gateway.

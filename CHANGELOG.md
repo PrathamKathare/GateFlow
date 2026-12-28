@@ -15,3 +15,4 @@
 - Fixed: settings could not be changed during a Redis outage; Nginx dropped connections under bursts.
 - Added API keys (create, rotate, revoke) and per-API rate-limit policies by route, method and key, with dashboard screens.
 - Added traffic analytics: per-minute statistics from the gateway, an analytics page with charts and gateway health, and `scripts/send-traffic.mjs`.
+- Rebuilt the landing page to follow the Ascend template, including the 3D planet.

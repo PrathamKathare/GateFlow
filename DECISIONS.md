@@ -105,3 +105,8 @@ Alternative considered: apply every matching policy. Rejected for now: several c
 - Route labels mask IDs and are capped per API per minute; callers without a valid key cannot create them.
 - Latency covers forwarded requests only, including upstream time and any leaky-bucket delay.
 - Rejected alternatives: one row per request (write per request, fast growth); Redis counters plus a worker (more moving parts).
+
+## D24. Landing page follows the Ascend template exactly
+Supersedes the earlier "CSS only" choice, at the developer's request. Three.js pinned to 0.143.0 (the
+shader injection depends on it) and loaded after the page text. Cost: a heavier landing page and a
+dependency on remote assets. The dashboard is unaffected.
