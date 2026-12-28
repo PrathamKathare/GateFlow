@@ -6,7 +6,7 @@ import { useState, type SyntheticEvent } from 'react';
 import { Brand } from '@/components/site';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { postJson, type ApiResult } from '@/lib/api';
+import { send, type ApiResult } from '@/lib/api';
 
 const copy = {
   login: { title: 'Sign in', action: 'Sign in', other: '/signup', prompt: 'Create an account' },
@@ -29,7 +29,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
     setPending(true);
     setFailure(undefined);
     const data = Object.fromEntries(new FormData(event.currentTarget));
-    const result = await postJson(`/auth/${mode}`, data);
+    const result = await send('POST', `/auth/${mode}`, data);
     if (result.ok) {
       router.replace('/dashboard');
       router.refresh();

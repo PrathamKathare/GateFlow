@@ -19,3 +19,5 @@
 - **CSRF:** another site makes your browser send a request that carries your cookie.
 - **Migration:** a versioned script that changes the database schema.
 - **Account enumeration:** learning which emails are registered from a system's responses.
+- **DNS rebinding:** a hostname resolves to a safe address when checked and an internal one when used.
+- **IDOR:** reaching another user's data by supplying its ID.

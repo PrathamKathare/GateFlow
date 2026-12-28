@@ -4,16 +4,18 @@ import { redirect } from 'next/navigation';
 const apiUrl = process.env['API_URL'] ?? 'http://localhost:4000';
 
 /**
- * For server components. The API decides who the user is; the web app only asks.
- * An API failure throws, so an outage is not mistaken for being signed out.
+ * Reads from the API in a server component, as the current visitor. The API decides
+ * who that is. A failure throws, so an outage is not mistaken for being signed out.
  */
-export async function requireUser(): Promise<{ id: string; email: string }> {
-  const res = await fetch(`${apiUrl}/api/auth/me`, {
+export async function serverGet<T>(path: string): Promise<T> {
+  const res = await fetch(`${apiUrl}/api${path}`, {
     headers: { cookie: (await cookies()).toString() },
     cache: 'no-store',
   });
   if (res.status === 401) redirect('/login');
   if (!res.ok) throw new Error(`Management API returned ${String(res.status)}`);
-  const body = (await res.json()) as { user: { id: string; email: string } };
-  return body.user;
+  return (await res.json()) as T;
 }
+
+export const requireUser = async (): Promise<{ id: string; email: string }> =>
+  (await serverGet<{ user: { id: string; email: string } }>('/auth/me')).user;

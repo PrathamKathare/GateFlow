@@ -1,6 +1,9 @@
 # GateFlow: Progress
 
-**Current phase:** 4 complete. Next: 5 (dashboard and projects).
+**Current phase:** 5 complete. Next: 6 (gateway foundation).
+
+Phase 5 verified on 2026-12-28: 52 unit and 14 integration tests pass; in the browser: create project, refuse an internal upstream, register and disable an API, phone width without overflow.
+Charts, traffic figures and gateway health wait for real data (Phases 6 and 10).
 
 Phase 4 verified on 2026-12-28: production build succeeds; 24 unit and 10 integration tests pass; landing page, redirect, signup and sign-out checked in a browser; phone width has no horizontal overflow.
 No automated browser tests yet (Playwright). Documentation page not built, so it is not linked.
@@ -20,7 +23,7 @@ Mode: Claude implements and explains.
 | 2 | Backend foundation | 1 | Done |
 | 3 | Database and authentication | 2 | Done |
 | 4 | Frontend and public website | 1 (auth pages: 3) | Done |
-| 5 | Dashboard and projects | 3, 4 | Not started |
+| 5 | Dashboard and projects | 3, 4 | Done |
 | 6 | Gateway foundation | 5 | Not started |
 | 7 | Algorithms | 1 (pure logic) | Not started |
 | 8 | Distributed limiting | 6, 7 | Not started |

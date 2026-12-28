@@ -8,3 +8,4 @@
 - Added users and sessions tables, signup, login, logout, `me`, CSRF protection, auth rate limits and integration tests.
 - Added the Next.js site: landing page, signup, sign-in, protected dashboard placeholder, and same-origin API proxy.
 - Fixed: forged `X-Forwarded-For` headers could bypass login rate limits.
+- Added projects and APIs with ownership checks, SSRF-safe upstream validation and the dashboard screens.

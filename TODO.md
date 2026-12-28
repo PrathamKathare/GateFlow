@@ -1,8 +1,9 @@
 # GateFlow: TODO
 
-## Now (Phase 5)
-- [ ] Project and API models, ownership checks, SSRF-safe upstream validation
-- [ ] Dashboard layout and project/API screens with loading, empty, success and error states
+## Now (Phase 6)
+- [ ] FastAPI sample upstream on localhost:8001
+- [ ] Gateway app: route by slug, forward, headers, streaming, timeouts, errors
+- [ ] Connect-time address check (DNS rebinding), no automatic redirects, body limits
 
 ## Later
 - [ ] Edge proxy that overwrites `X-Forwarded-For`, then enable proxy trust (Phase 14)

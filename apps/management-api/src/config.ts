@@ -7,6 +7,8 @@ const schema = z.object({
   MANAGEMENT_API_PORT: z.string().optional(),
   WEB_ORIGIN: z.url().default('http://localhost:3000'),
   TRUST_PROXY: z.enum(['false', 'loopback']).default('false'),
+  // Comma-separated host:port values that skip the private-address check. Development only.
+  UPSTREAM_ALLOW_HOSTS: z.string().default(''),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   REDIS_URL: z.url({ protocol: /^rediss?$/ }),
 });

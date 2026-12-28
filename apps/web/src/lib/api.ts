@@ -1,10 +1,14 @@
 import type { ErrorBody } from '@gateflow/shared';
 
 export type ApiResult =
-  { ok: true } | { ok: false; message: string; fields: Record<string, string> };
+  { ok: true; data: unknown } | { ok: false; message: string; fields: Record<string, string> };
 
 /** Calls the management API from the browser through the same-origin proxy. */
-export async function postJson(path: string, body?: unknown): Promise<ApiResult> {
+export async function send(
+  method: 'POST' | 'PATCH' | 'DELETE',
+  path: string,
+  body?: unknown,
+): Promise<ApiResult> {
   const failure = (message: string, fields: Record<string, string> = {}): ApiResult => ({
     ok: false,
     message,
@@ -12,12 +16,12 @@ export async function postJson(path: string, body?: unknown): Promise<ApiResult>
   });
   try {
     const res = await fetch(`/api${path}`, {
-      method: 'POST',
+      method,
       ...(body === undefined
         ? {}
         : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
     });
-    if (res.ok) return { ok: true };
+    if (res.ok) return { ok: true, data: res.status === 204 ? undefined : await res.json() };
 
     const { error } = (await res.json()) as ErrorBody;
     const details = Array.isArray(error.details)

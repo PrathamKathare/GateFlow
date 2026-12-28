@@ -1,24 +1,45 @@
-import { LogoutButton } from '@/components/logout-button';
-import { Brand } from '@/components/site';
-import { requireUser } from '@/lib/session';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { loadWorkspace } from '@/lib/projects';
 
-export const metadata = { title: 'Dashboard' };
+export const metadata = { title: 'Overview' };
 
-export default async function DashboardPage() {
-  const user = await requireUser();
+export default async function OverviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ project?: string }>;
+}) {
+  const { projects, project, apis } = await loadWorkspace(searchParams);
+  const cards = [
+    ['Projects', projects.length],
+    ['APIs in this project', apis.length],
+    ['Enabled APIs', apis.filter((api) => api.enabled).length],
+  ] as const;
+
   return (
-    <>
-      <header className="page-width flex items-center justify-between py-5">
-        <Brand />
-        <LogoutButton />
-      </header>
-      <main className="page-width py-12">
-        <h1 className="text-2xl font-bold">Dashboard</h1>
-        <p className="mt-2 text-muted">Signed in as {user.email}.</p>
-        <div className="card mt-8 text-muted">
-          No projects yet. Project and API management arrive in the next phase.
-        </div>
-      </main>
-    </>
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold">{project ? project.name : 'Welcome to GateFlow'}</h1>
+      <dl className="grid gap-3 sm:grid-cols-3">
+        {cards.map(([label, value]) => (
+          <div key={label} className="card p-4!">
+            <dt className="text-sm text-muted">{label}</dt>
+            <dd className="mt-1 text-3xl font-bold tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="flex flex-wrap gap-2">
+        <Button asChild size="sm">
+          <Link href={project ? `/dashboard/apis?project=${project.id}` : '/dashboard/projects'}>
+            {project ? 'Register an API' : 'Create your first project'}
+          </Link>
+        </Button>
+      </div>
+      <section className="card p-5!">
+        <h2 className="font-semibold">Traffic and gateway health</h2>
+        <p className="mt-2 text-sm text-muted">
+          Nothing to show yet. The gateway that carries traffic is the next phase.
+        </p>
+      </section>
+    </div>
   );
 }

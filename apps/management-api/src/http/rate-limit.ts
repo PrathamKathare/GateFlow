@@ -1,5 +1,5 @@
 import { AppError } from '@gateflow/shared';
-import type { Request, RequestHandler } from 'express';
+import type { Request, RequestHandler, Response } from 'express';
 import type { Redis } from 'ioredis';
 
 // Count and set the expiry in one atomic step. As two commands, a crash between
@@ -15,7 +15,7 @@ interface Options {
   prefix: string;
   limit: number;
   windowMs: number;
-  key: (req: Request) => string;
+  key: (req: Request, res: Response) => string;
 }
 
 /** A small fixed-window limiter for the management API's own sensitive routes. */
@@ -23,7 +23,10 @@ export function rateLimit({ redis, prefix, limit, windowMs, key }: Options): Req
   return async (req, res, next) => {
     let reply: [number, number];
     try {
-      reply = (await redis.eval(HIT, 1, `${prefix}:${key(req)}`, windowMs)) as [number, number];
+      reply = (await redis.eval(HIT, 1, `${prefix}:${key(req, res)}`, windowMs)) as [
+        number,
+        number,
+      ];
     } catch (error) {
       // Fail closed: without a counter, password guessing would be unlimited.
       req.log.error({ err: error }, 'rate limiter unavailable');

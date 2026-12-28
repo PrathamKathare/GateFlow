@@ -24,5 +24,12 @@ export default tseslint.config(
       },
     },
   },
+  {
+    // Short event handlers are idiomatic in React.
+    files: ['**/*.tsx'],
+    rules: {
+      '@typescript-eslint/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true }],
+    },
+  },
   prettier,
 );

@@ -19,6 +19,8 @@ Bug found by tests: a bodiless POST sends `Content-Length: 0`, so logout was rej
 Phase 4: server vs client components; same-origin rewrites instead of CORS; client-controlled headers.
 Security bug found by testing through the real proxy: unit tests on the API alone could not show it.
 
+Phase 5: authorization inside the query, not after it; 404 vs 403; SSRF and why IP ranges are checked after DNS resolution; DNS rebinding.
+
 Questions to answer in your own words:
 1. Limit is 100/min, three gateways each count in memory. What can one client get through, and what does the answer depend on?
 2. Two gateways run `GET`, compare, then `SET`. Limit 100, counter at 99. Write the interleaving that admits both.

@@ -53,3 +53,11 @@ Deployment must put a proxy in front that overwrites the header (Phase 14).
 ## D14. Web design and auth calls
 Ascend is a visual reference only (`docs/design/`): CSS horizon and stars, no 3D or smooth-scroll library, CSS scroll reveal.
 The browser reaches the API through a same-origin Next.js rewrite; server components ask `/api/auth/me`.
+
+## D15. Projects and APIs
+Every query includes the owner; others' resources return 404. API slugs are generated (name plus random suffix) and globally unique, for gateway routing.
+Limits: 20 projects per user, 50 APIs per project, 60 writes per minute. The two count limits are check-then-insert and can be slightly exceeded by simultaneous requests.
+
+## D16. SSRF protection
+`packages/shared/src/upstream.ts`: http/https only, no credentials, every resolved address must be public. `UPSTREAM_ALLOW_HOSTS` exempts exact host:port values for local development.
+Saving-time checks do not stop DNS rebinding. The gateway must check the address again at connect time and must not follow redirects blindly (Phase 6).

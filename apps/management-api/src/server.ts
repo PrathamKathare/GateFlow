@@ -6,6 +6,7 @@ import { cookieSettings } from './auth/middleware.js';
 import { authRouter } from './auth/routes.js';
 import { loadConfig } from './config.js';
 import { redactedPaths } from './http/logging.js';
+import { projectRouter } from './projects/routes.js';
 
 const config = loadConfig(process.env);
 const logger = pino({ level: config.LOG_LEVEL, redact: redactedPaths });
@@ -29,6 +30,13 @@ const app = createApp({
     redis,
     cookie: cookieSettings(config.NODE_ENV === 'production'),
     webOrigin: config.WEB_ORIGIN,
+  }),
+  projects: projectRouter({
+    database,
+    redis,
+    cookie: cookieSettings(config.NODE_ENV === 'production'),
+    webOrigin: config.WEB_ORIGIN,
+    upstreamAllowHosts: config.UPSTREAM_ALLOW_HOSTS.split(',').filter(Boolean),
   }),
   checks: {
     postgres: () => database.$queryRaw`SELECT 1`,
