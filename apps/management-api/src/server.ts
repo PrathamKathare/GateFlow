@@ -57,6 +57,21 @@ const server = app.listen(config.port, (error) => {
   logger.info({ port: config.port }, 'management API listening');
 });
 
+server.headersTimeout = 10_000;
+server.requestTimeout = 30_000;
+
+// Expired sessions are already refused; this stops them piling up.
+setInterval(
+  () => {
+    database.session
+      .deleteMany({ where: { expiresAt: { lt: new Date() } } })
+      .catch((error: unknown) => {
+        logger.warn({ err: error }, 'could not remove expired sessions');
+      });
+  },
+  60 * 60 * 1000,
+).unref();
+
 /** Finish in-flight requests, then release connections. */
 function shutdown(signal: string): void {
   logger.info({ signal }, 'shutting down');

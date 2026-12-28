@@ -26,8 +26,10 @@ export function matchingPath(rawPath: string): string {
 
 /** Prefixes match whole segments: /orders covers /orders/7 but not /orders-old. */
 function underPrefix(path: string, prefix: string): boolean {
-  const base = prefix.replace(/\/+$/, '');
-  return path === base || path.startsWith(`${base}/`);
+  // Case is ignored: many upstreams (Express among them) treat /ORDERS as /orders.
+  const base = prefix.replace(/\/+$/, '').toLowerCase();
+  const lower = path.toLowerCase();
+  return lower === base || lower.startsWith(`${base}/`);
 }
 
 interface Call {

@@ -31,5 +31,11 @@
     "typescript": "~6.0.3",
     "typescript-eslint": "^8",
     "vitest": "^5"
+  },
+  "pnpm": {
+    "overrides": {
+      "mysql2": "^3.25.0",
+      "effect": "^3.22.1"
+    }
   }
 }

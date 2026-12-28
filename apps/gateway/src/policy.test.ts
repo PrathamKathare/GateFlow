@@ -29,6 +29,7 @@ describe('selectPolicy', () => {
     ['GET', '/products', undefined, 'general'],
     ['GET', '/orders', undefined, 'orders'],
     ['GET', '/orders/7', undefined, 'orders'],
+    ['GET', '/ORDERS/7', undefined, 'orders'],
     ['GET', '/orders-archive', undefined, 'general'],
     ['POST', '/orders', undefined, 'order-writes'],
     ['POST', '/orders/items/1', undefined, 'order-items'],

@@ -16,6 +16,8 @@ const schema = z.object({
   RATE_LIMIT: z.coerce.number().int().default(100),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().default(60_000),
   RATE_LIMIT_BURST: z.coerce.number().int().optional(),
+  // Bad keys or unknown API names allowed per address per minute.
+  AUTH_FAILURE_LIMIT: z.coerce.number().int().positive().default(30),
   // Prometheus metrics, on a private port. 0 turns them off.
   METRICS_PORT: z.coerce.number().int().min(0).max(65535).default(9464),
   OTEL_EXPORTER_OTLP_ENDPOINT: z

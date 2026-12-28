@@ -10,6 +10,7 @@ import { createRedisLimiter } from '@gateflow/rate-limiter';
 import { CONFIG_CHANNEL, LAST_USED_HASH } from '@gateflow/shared';
 import { Redis } from 'ioredis';
 import { pino } from 'pino';
+import { createFailureGuard } from './abuse.js';
 import { createGateway } from './app.js';
 import { createAuthenticator, type KeyRecord } from './auth.js';
 import { createCache, type Route } from './config-cache.js';
@@ -134,6 +135,7 @@ const app = createGateway({
   logger,
   stats,
   metrics,
+  guard: createFailureGuard(redis, { limit: settings.AUTH_FAILURE_LIMIT }),
   routes,
   limiter: createRedisLimiter(redis),
   defaultPolicy: settings.defaultPolicy,
@@ -157,6 +159,10 @@ const server = app.listen(settings.port, settings.GATEWAY_HOST, (error) => {
   }
   logger.info({ port: settings.port, host: settings.GATEWAY_HOST }, 'gateway listening');
 });
+
+// Cut off clients that send a request very slowly to hold connections open.
+server.headersTimeout = 10_000;
+server.requestTimeout = 35_000;
 
 function shutdown(signal: string): void {
   logger.info({ signal }, 'shutting down');

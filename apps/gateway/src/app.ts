@@ -11,6 +11,7 @@ import express, { type Express, type Response } from 'express';
 import type { Logger } from 'pino';
 import type { Authenticate } from './auth.js';
 import type { Cache, Route } from './config-cache.js';
+import type { FailureGuard } from './abuse.js';
 import type { createForwarder } from './forward.js';
 import type { GatewayMetrics } from './metrics.js';
 import { matchingPath, selectPolicy } from './policy.js';
@@ -46,6 +47,7 @@ interface Dependencies {
   instanceId?: string | undefined;
   stats?: Pick<Stats, 'record'> | undefined;
   metrics?: GatewayMetrics | undefined;
+  guard?: FailureGuard | undefined;
 }
 
 export function createGateway(deps: Dependencies): Express {
@@ -62,6 +64,12 @@ export function createGateway(deps: Dependencies): Express {
     }
   };
   const app = express();
+  const refuseAbuse = (address: string, res: Response) => {
+    const wait = deps.guard?.retryAfter(address) ?? 0;
+    if (wait === 0) return;
+    res.setHeader('retry-after', wait);
+    throw new AppError(429, 'TOO_MANY_FAILURES', 'Too many failed requests. Try again later.');
+  };
   app.disable('x-powered-by');
   app.set('trust proxy', deps.trustProxy ?? false);
   if (instanceId) {
@@ -87,12 +95,15 @@ export function createGateway(deps: Dependencies): Express {
       if (DOT_SEGMENT.test(path)) {
         throw new AppError(400, 'INVALID_PATH', 'The request path is not allowed.');
       }
+      const address = req.ip ?? 'unknown';
+      refuseAbuse(address, res);
       const route = await traced('route', () => routes.get(slug)).catch((error: unknown) => {
         req.log.error({ err: error }, 'could not load route');
         throw new AppError(503, 'GATEWAY_UNAVAILABLE', 'Please try again shortly.');
       });
       // A disabled API looks the same as a missing one.
       if (!route?.enabled) {
+        await deps.guard?.failed(address);
         next();
         return;
       }
@@ -112,7 +123,12 @@ export function createGateway(deps: Dependencies): Express {
       const key = route.requireKey
         ? await traced('authenticate', () =>
             authenticate(req.headers['x-api-key'], route.projectId),
-          )
+          ).catch(async (error: unknown) => {
+            if (error instanceof AppError && error.status === 401) {
+              await deps.guard?.failed(address);
+            }
+            throw error;
+          })
         : undefined;
       const matched = selectPolicy(route.policies, {
         method: req.method,

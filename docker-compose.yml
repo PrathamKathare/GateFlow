@@ -46,6 +46,22 @@ services:
       retries: 10
 
   # Three gateways behind a load balancer: `pnpm cluster:up`.
+  # One-off: creates the gateway's limited database account. Migrations must have run.
+  db-roles:
+    profiles: [cluster]
+    image: postgres:18-alpine
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      GATEWAY_DB_PASSWORD: ${GATEWAY_DB_PASSWORD:?set it in .env}
+    command: ['sh', '-c', 'psql -v password="$$GATEWAY_DB_PASSWORD" -f /gateway-role.sql']
+    volumes:
+      - ./infra/postgres/gateway-role.sql:/gateway-role.sql:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+
   gateway-a: &gateway
     profiles: [cluster]
     build:
@@ -53,7 +69,7 @@ services:
       dockerfile: apps/gateway/Dockerfile
     image: gateflow-gateway
     environment: &gateway-env
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      DATABASE_URL: postgresql://gateflow_gateway:${GATEWAY_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}
       REDIS_URL: redis://redis:6379
       GATEWAY_HOST: 0.0.0.0
       API_KEY_SECRET: ${API_KEY_SECRET:?set it in .env}
@@ -68,6 +84,7 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
+      db-roles: { condition: service_completed_successfully }
     healthcheck:
       test:
         [

@@ -115,3 +115,9 @@ dependency on remote assets. The dashboard is unaffected.
 Metrics reveal traffic and internals, so they are not routes on the public listener. Tracing is manual
 spans around the four gateway steps, not auto-instrumentation: fewer packages, and every span is one we
 can explain. Alternative: an OpenTelemetry collector between services and Jaeger; one hop is enough here.
+
+## D26. Hardening choices
+Failure counting lives in Redis so all gateways share it, but the block is cached per instance to
+avoid a Redis round trip on every request. Policy paths ignore case: on a case-sensitive upstream that
+can apply a limit to one more path than written, which is safer than letting it be dodged.
+The gateway role is created by a one-shot SQL script rather than a migration, so no password is committed.
