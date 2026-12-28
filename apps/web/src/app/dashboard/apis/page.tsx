@@ -4,7 +4,9 @@ import { loadWorkspace } from '@/lib/projects';
 
 export const metadata = { title: 'APIs' };
 
-const gatewayUrl = process.env['GATEWAY_URL'] ?? 'http://localhost:8088';
+// The address customers use, which in production differs from the internal one.
+const gatewayUrl =
+  process.env['PUBLIC_GATEWAY_URL'] ?? process.env['GATEWAY_URL'] ?? 'http://localhost:8088';
 
 export default async function ApisPage({
   searchParams,

@@ -1,7 +1,6 @@
 # GateFlow: TODO
 
 ## Later
-- [ ] Edge proxy that overwrites `X-Forwarded-For`, then enable proxy trust (Phase 14)
 - [ ] Delete the `.broken` Docker folders under AppData\Local (developer's call)
 - [ ] Gateway readiness fails when Redis is down, which would pull fail-open instances out of an orchestrator; revisit (Phase 14)
 - [ ] Click through the outage dropdown in a browser
@@ -13,3 +12,4 @@
 - [ ] Measure landing page frame rate and load time on a visible window and a phone
 - [ ] Circuit breaker for failing upstreams (optional)
 - [ ] Add the GitHub link once a repository exists
+- [ ] Deploy: needs a server and domain (developer)

@@ -6,7 +6,7 @@ const schema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'silent']).default('info'),
   MANAGEMENT_API_PORT: z.string().optional(),
   WEB_ORIGIN: z.url().default('http://localhost:3000'),
-  TRUST_PROXY: z.enum(['false', 'loopback']).default('false'),
+  TRUST_PROXY: z.enum(['false', 'loopback', 'uniquelocal']).default('false'),
   // Comma-separated host:port values that skip the private-address check. Development only.
   UPSTREAM_ALLOW_HOSTS: z.string().default(''),
   METRICS_PORT: z.coerce.number().int().min(0).max(65535).default(9465),

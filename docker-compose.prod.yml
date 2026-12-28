@@ -1,0 +1,135 @@
+# Production setup. Use with its own env file:
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+name: gateflow-prod
+
+x-database-url: &database-url postgresql://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@postgres:5432/${POSTGRES_DB:?}
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h localhost -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      retries: 20
+
+  migrate:
+    build: { context: ., dockerfile: apps/management-api/Dockerfile }
+    image: gateflow-management-api
+    working_dir: /repo/packages/db
+    command: ['node_modules/.bin/prisma', 'migrate', 'deploy']
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  db-roles:
+    image: postgres:18-alpine
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      GATEWAY_DB_PASSWORD: ${GATEWAY_DB_PASSWORD:?}
+    command: ['sh', '-c', 'psql -v password="$$GATEWAY_DB_PASSWORD" -f /gateway-role.sql']
+    volumes:
+      - ./infra/postgres/gateway-role.sql:/gateway-role.sql:ro
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  management-api:
+    image: gateflow-management-api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: *database-url
+      REDIS_URL: redis://redis:6379
+      API_KEY_SECRET: ${API_KEY_SECRET:?}
+      WEB_ORIGIN: ${SITE_ORIGIN:?}
+      TRUST_PROXY: uniquelocal
+      UPSTREAM_ALLOW_HOSTS: ${UPSTREAM_ALLOW_HOSTS:-}
+    healthcheck: &health
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          'fetch("http://localhost:4000/health/live").then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))',
+        ]
+      interval: 5s
+      retries: 20
+    depends_on:
+      db-roles: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  gateway:
+    build: { context: ., dockerfile: apps/gateway/Dockerfile }
+    image: gateflow-gateway-prod
+    restart: unless-stopped
+    deploy:
+      replicas: 2
+    environment:
+      NODE_ENV: production
+      # The limited account: no access to users or sessions.
+      DATABASE_URL: postgresql://gateflow_gateway:${GATEWAY_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379
+      API_KEY_SECRET: ${API_KEY_SECRET}
+      GATEWAY_HOST: 0.0.0.0
+      TRUST_PROXY: uniquelocal
+      UPSTREAM_ALLOW_HOSTS: ${UPSTREAM_ALLOW_HOSTS:-}
+    healthcheck:
+      <<: *health
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          'fetch("http://localhost:8088/health/live").then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))',
+        ]
+    depends_on:
+      db-roles: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    image: gateflow-web
+    restart: unless-stopped
+    environment:
+      API_URL: http://management-api:4000
+      GATEWAY_URL: http://gateway:8088
+      PUBLIC_GATEWAY_URL: ${GATEWAY_ORIGIN:?}
+    depends_on:
+      management-api: { condition: service_healthy }
+
+  edge:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports:
+      - '${EDGE_BIND:-0.0.0.0}:${HTTP_PORT:-80}:80'
+      - '${EDGE_BIND:-0.0.0.0}:${HTTPS_PORT:-443}:443'
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?}
+      GATEWAY_ADDRESS: ${GATEWAY_ADDRESS:?}
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      web: { condition: service_started }
+      gateway: { condition: service_healthy }
+
+volumes:
+  postgres-data:
+  caddy-data:

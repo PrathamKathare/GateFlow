@@ -28,7 +28,7 @@ if (config.METRICS_PORT) serveMetrics(registry, config.METRICS_PORT, config.METR
 const app = createApp({
   logger,
   metrics: httpMetrics(registry),
-  trustProxy: config.TRUST_PROXY === 'loopback' ? 'loopback' : false,
+  trustProxy: config.TRUST_PROXY === 'false' ? false : config.TRUST_PROXY,
   auth: authRouter({
     database,
     redis,

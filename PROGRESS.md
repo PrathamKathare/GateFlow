@@ -60,3 +60,5 @@ Phase 12 (2026-12-29): hardening verified live (98 of 130 guesses refused; gatew
 Playground, docs and overview verified in the browser on 2026-12-29.
 
 Phase 13 (2026-12-29): end-to-end test passed; load tests recorded in docs/testing.md.
+
+Phase 14 (2026-12-29): production setup rehearsed on this machine. Not deployed: that needs a server and domain.

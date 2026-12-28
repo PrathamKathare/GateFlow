@@ -128,3 +128,9 @@ checks the API belongs to the user, builds the address from the configured gatew
 slug, and does not follow redirects. Alternative: CORS on the gateway, which widens its surface.
 Known cost: the gateway sees the web server's address, so one user's repeated bad keys can block the
 playground for everyone for a minute.
+
+## D28. One server, Compose and Caddy
+Caddy gives HTTPS with no certificate management and overwrites client-sent forwarding headers. It
+routes `/api/*` straight to the management API so login limits see the real address (the Next.js
+rewrite could not). Alternatives: Nginx with certbot (more moving parts), or a managed platform with
+hosted PostgreSQL and Redis (less operating work, more cost and vendor setup).

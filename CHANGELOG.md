@@ -20,3 +20,4 @@
 - Hardening: failure limit, limited gateway database role, server deadlines, CSP, session cleanup, patched advisories.
 - Added the playground, documentation page and a fuller dashboard overview.
 - Added a Playwright end-to-end test and k6 load tests.
+- Added production images, a Compose setup with HTTPS and a deployment guide.

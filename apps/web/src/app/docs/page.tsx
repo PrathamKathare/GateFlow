@@ -28,7 +28,7 @@ export default function DocsPage() {
         <li>Under API keys, create a key. It is shown once, so store it safely.</li>
         <li>Call your API through the gateway with the key:</li>
       </ol>
-      <Code>{'curl -H "x-api-key: YOUR_KEY" http://localhost:8088/YOUR_API/products'}</Code>
+      <Code>{'curl -H "x-api-key: YOUR_KEY" https://YOUR-GATEWAY/YOUR_API/products'}</Code>
 
       <h2 className={h2}>Rate limits</h2>
       <p>

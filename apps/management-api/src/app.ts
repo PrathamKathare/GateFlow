@@ -8,7 +8,7 @@ export interface AppDependencies {
   auth?: Router;
   projects?: Router;
   /** Which proxy may tell us the client's address. None by default. */
-  trustProxy?: false | 'loopback';
+  trustProxy?: false | 'loopback' | 'uniquelocal';
   metrics?: RequestHandler;
 }
 
