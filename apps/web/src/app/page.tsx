@@ -234,6 +234,7 @@ export default function HomePage() {
                 <a href="#features">Features</a>
                 <a href="#solutions">Solutions</a>
                 <a href="#cta">Get started</a>
+                <Link href="/docs">Docs</Link>
               </div>
               <div className="footer-col">
                 <h4>Company</h4>

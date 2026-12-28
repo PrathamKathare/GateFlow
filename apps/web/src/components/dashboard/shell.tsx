@@ -14,6 +14,7 @@ const links = [
   ['/dashboard/keys', 'API keys'],
   ['/dashboard/limits', 'Rate limits'],
   ['/dashboard/analytics', 'Analytics'],
+  ['/dashboard/playground', 'Playground'],
   ['/dashboard/projects', 'Projects'],
 ] as const;
 

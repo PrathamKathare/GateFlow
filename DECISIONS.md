@@ -121,3 +121,10 @@ Failure counting lives in Redis so all gateways share it, but the block is cache
 avoid a Redis round trip on every request. Policy paths ignore case: on a case-sensitive upstream that
 can apply a limit to one more path than written, which is safer than letting it be dodged.
 The gateway role is created by a one-shot SQL script rather than a migration, so no password is committed.
+
+## D27. Playground requests go through the web server
+The browser cannot call the gateway (no CORS, and the CSP allows only this origin). A server action
+checks the API belongs to the user, builds the address from the configured gateway plus that API's
+slug, and does not follow redirects. Alternative: CORS on the gateway, which widens its surface.
+Known cost: the gateway sees the web server's address, so one user's repeated bad keys can block the
+playground for everyone for a minute.

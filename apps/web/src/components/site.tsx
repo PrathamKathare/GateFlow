@@ -43,6 +43,7 @@ export function SiteFooter() {
         <Brand />
         <div className="flex flex-wrap gap-6">
           <a href="/#features">Features</a>
+          <Link href="/docs">Docs</Link>
           <Link href="/about">About</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>

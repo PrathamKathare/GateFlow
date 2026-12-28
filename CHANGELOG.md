@@ -18,3 +18,4 @@
 - Rebuilt the landing page to follow the Ascend template, including the 3D planet.
 - Added Prometheus metrics, a Grafana dashboard and OpenTelemetry traces.
 - Hardening: failure limit, limited gateway database role, server deadlines, CSP, session cleanup, patched advisories.
+- Added the playground, documentation page and a fuller dashboard overview.

@@ -56,3 +56,5 @@ Until Phase 9, the gateway limits by client IP or a fixed test policy.
 Phase 11 (2026-12-29): metrics, Grafana and traces verified against the three-gateway cluster.
 
 Phase 12 (2026-12-29): hardening verified live (98 of 130 guesses refused; gateway role denied the users table).
+
+Playground, docs and overview verified in the browser on 2026-12-29.
