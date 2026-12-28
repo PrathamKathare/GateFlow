@@ -60,7 +60,8 @@ describe('input and config validation', () => {
   });
 
   it('names bad variables without printing their values', () => {
-    const load = () => loadConfig({ DATABASE_URL: 'mysql://u:secret@h/db' });
+    const load = () =>
+      loadConfig({ DATABASE_URL: 'mysql://u:secret@h/db', API_KEY_SECRET: 'x'.repeat(32) });
     expect(load).toThrow('DATABASE_URL, REDIS_URL');
     expect(load).not.toThrow('secret');
   });

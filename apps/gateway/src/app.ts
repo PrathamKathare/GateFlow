@@ -2,8 +2,10 @@ import { errorHandler, healthRouter, notFound, requestLogger, type Check } from 
 import { AppError } from '@gateflow/shared';
 import express, { type Express } from 'express';
 import type { Logger } from 'pino';
-import type { RouteCache } from './config-cache.js';
+import type { Authenticate } from './auth.js';
+import type { Cache, Route } from './config-cache.js';
 import type { createForwarder } from './forward.js';
+import { matchingPath, selectPolicy } from './policy.js';
 import { enforceLimit, type Limiter, type Policy } from './rate-limit.js';
 
 // /<slug><path>?<query>. The raw text is kept, so nothing is re-encoded on the way.
@@ -14,10 +16,12 @@ const DOT_SEGMENT = /(^|\/|%2f)(\.|%2e){1,2}($|\/|%2f)|\\|%5c/i;
 interface Dependencies {
   logger: Logger;
   checks: Record<string, Check>;
-  routes: RouteCache;
+  routes: Cache<Route>;
+  authenticate: Authenticate;
   forward: ReturnType<typeof createForwarder>;
   limiter: Limiter;
-  policy: Policy;
+  /** Applied when none of an API's own policies match. */
+  defaultPolicy: Policy;
   /** Which proxies may tell us the client's address. */
   trustProxy?: false | 'loopback' | 'uniquelocal';
   /** Shown in a response header, to see which instance answered. */
@@ -25,7 +29,7 @@ interface Dependencies {
 }
 
 export function createGateway(deps: Dependencies): Express {
-  const { logger, checks, routes, forward, limiter, policy, instanceId } = deps;
+  const { logger, checks, routes, forward, limiter, authenticate, instanceId } = deps;
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', deps.trustProxy ?? false);
@@ -59,7 +63,28 @@ export function createGateway(deps: Dependencies): Express {
       next();
       return;
     }
-    if (!(await enforceLimit(limiter, policy, route, req, res))) return;
+    const key = route.requireKey
+      ? await authenticate(req.headers['x-api-key'], route.projectId)
+      : undefined;
+    const matched = selectPolicy(route.policies, {
+      method: req.method,
+      path: matchingPath(path),
+      keyId: key?.policyKeyId,
+    });
+    const policy = matched
+      ? {
+          algorithm: matched.algorithm,
+          rule: {
+            limit: matched.limit,
+            windowMs: matched.windowMs,
+            ...(matched.burst ? { burst: matched.burst } : {}),
+          },
+        }
+      : deps.defaultPolicy;
+    // Each policy counts separately, per key when there is one, else per address.
+    const caller = key ? `key:${key.counterId}` : `ip:${req.ip ?? 'unknown'}`;
+    const counter = `${matched?.id ?? route.id}:${caller}`;
+    if (!(await enforceLimit(limiter, policy, counter, route.failOpen, req, res))) return;
     await forward(
       req,
       res,

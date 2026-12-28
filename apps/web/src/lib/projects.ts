@@ -13,6 +13,41 @@ export interface Api {
   enabled: boolean;
   timeoutMs: number;
   failOpen: boolean;
+  requireKey: boolean;
+}
+
+export interface ApiKey {
+  id: string;
+  name: string;
+  prefix: string;
+  createdAt: string;
+  expiresAt: string | null;
+  revokedAt: string | null;
+  replacedById: string | null;
+  lastUsedAt: string | null;
+}
+
+export interface Policy {
+  id: string;
+  name: string;
+  algorithm: 'fixed_window' | 'sliding_log' | 'sliding_counter' | 'token_bucket' | 'leaky_bucket';
+  limit: number;
+  windowMs: number;
+  burst: number | null;
+  method: string | null;
+  pathPrefix: string | null;
+  keyId: string | null;
+  enabled: boolean;
+}
+
+export async function loadKeys(projectId: string) {
+  const { keys } = await serverGet<{ keys: ApiKey[] }>(`/projects/${projectId}/keys`);
+  return { keys, now: Date.now() };
+}
+
+export async function loadPolicies(projectId: string, apiId: string) {
+  const path = `/projects/${projectId}/apis/${apiId}/policies`;
+  return (await serverGet<{ policies: Policy[] }>(path)).policies;
 }
 
 /** The project chosen in the URL, or the first one. Unknown IDs fall back safely. */

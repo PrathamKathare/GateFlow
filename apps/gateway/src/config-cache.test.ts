@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createRouteCache, type Route } from './config-cache.js';
+import { createCache, type Route } from './config-cache.js';
 
 const route: Route = {
   id: 'api-1',
+  projectId: 'p1',
+  requireKey: false,
+  policies: [],
   failOpen: false,
   upstreamUrl: 'https://api.example.com',
   enabled: true,
@@ -12,7 +15,7 @@ const route: Route = {
 function setup() {
   let time = 0;
   const load = vi.fn<(slug: string) => Promise<Route | null>>(() => Promise.resolve(route));
-  const cache = createRouteCache(load, {
+  const cache = createCache<Route>(load, {
     ttlMs: 100,
     maxStaleMs: 500,
     maxEntries: 2,

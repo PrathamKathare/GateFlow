@@ -28,6 +28,9 @@ Phase 7: the five algorithms; lazy refill; integer scaling to avoid float drift;
 Phase 8: atomic Lua scripts; differential testing; fail-open vs fail-closed; retries and double counting; key expiry.
 Debugging: 600 simultaneous requests lost 192. Nginx logged only answered ones and hid the warning by default; `worker_connections` (512) was the cause, confirmed by raising it.
 
+Phase 9: keyed hashing; showing a secret once; rotation with a grace period; policy precedence; normalising paths before matching.
+Two bugs found by tracing rotation by hand, after tests passed: the old key lost its limit, then the new key got a fresh allowance.
+
 Questions to answer in your own words:
 1. Limit is 100/min, three gateways each count in memory. What can one client get through, and what does the answer depend on?
 2. Two gateways run `GET`, compare, then `SET`. Limit 100, counter at 99. Write the interleaving that admits both.

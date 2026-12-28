@@ -26,3 +26,6 @@
 - **Single flight:** concurrent requests for the same missing value share one load.
 - **Load balancer:** spreads requests across several instances.
 - **Differential testing:** running two implementations on the same input and comparing the outputs.
+- **HMAC:** a hash that needs a secret key to compute.
+- **Key rotation:** replacing a secret while the old one still works briefly.
+- **Precedence:** the rule for which of several matching settings wins.

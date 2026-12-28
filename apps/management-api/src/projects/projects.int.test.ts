@@ -21,7 +21,11 @@ const app = createApp({
   logger: pino({ level: 'silent' }),
   checks: {},
   auth: authRouter(shared),
-  projects: projectRouter({ ...shared, upstreamAllowHosts: ['localhost:8001'] }),
+  projects: projectRouter({
+    ...shared,
+    upstreamAllowHosts: ['localhost:8001'],
+    apiKeySecret: 'test-secret-that-is-at-least-32-characters',
+  }),
 });
 
 beforeEach(async () => {
@@ -122,7 +126,12 @@ describe('projects and APIs', () => {
       logger: pino({ level: 'silent' }),
       checks: {},
       auth: authRouter({ ...shared, redis: offline }),
-      projects: projectRouter({ ...shared, redis: offline, upstreamAllowHosts: [] }),
+      projects: projectRouter({
+        ...shared,
+        redis: offline,
+        upstreamAllowHosts: [],
+        apiKeySecret: 'test-secret-that-is-at-least-32-characters',
+      }),
     });
     const login = await request(app)
       .post('/api/auth/login')

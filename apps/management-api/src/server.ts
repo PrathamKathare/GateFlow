@@ -36,6 +36,7 @@ const app = createApp({
     redis,
     cookie: cookieSettings(config.NODE_ENV === 'production'),
     webOrigin: config.WEB_ORIGIN,
+    apiKeySecret: config.API_KEY_SECRET,
     upstreamAllowHosts: config.UPSTREAM_ALLOW_HOSTS.split(',').filter(Boolean),
   }),
   checks: {

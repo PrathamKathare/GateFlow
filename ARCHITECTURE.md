@@ -85,3 +85,6 @@ Unit and integration tests sit beside the code they cover.
 - Config distribution and revocation delay (Phase 6/9)
 - Longest delay a leaky-bucket policy may add (Phase 9)
 - Analytics storage and percentile method (Phase 10)
+
+## Request checks in the gateway
+Route (cached) → API key (cached by hash) → one policy → Redis script → forward.

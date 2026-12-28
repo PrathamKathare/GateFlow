@@ -1,6 +1,8 @@
 # GateFlow: Progress
 
-**Current phase:** 8 complete. Next: 9 (API keys and policies).
+**Current phase:** 9 complete. Next: 10 (analytics).
+
+Phase 9 verified on 2026-12-29: 140 unit and 36 integration tests pass; keys, a per-route policy, rotation and revocation checked in the browser against the running gateway.
 
 Phase 8 verified on 2026-12-28: 112 unit and 30 integration tests pass; three gateways behind Nginx accepted exactly 100 of 300 simultaneous requests; reject and allow checked with Redis stopped.
 The dashboard outage dropdown compiles and its API call is tested, but it has not been clicked in a browser.
@@ -35,7 +37,7 @@ Mode: Claude implements and explains.
 | 6 | Gateway foundation | 5 | Done |
 | 7 | Algorithms | 1 (pure logic) | Done |
 | 8 | Distributed limiting | 6, 7 | Done |
-| 9 | API keys and policies | 8 | Not started |
+| 9 | API keys and policies | 8 | Done |
 | 10 | Analytics | 9 | Not started |
 | 11 | Observability | 6 (best after 9) | Not started |
 | 12 | Security and resilience | 9 | Not started |

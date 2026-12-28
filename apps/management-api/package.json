@@ -11,6 +11,7 @@
   "dependencies": {
     "@gateflow/db": "workspace:*",
     "@gateflow/http": "workspace:^",
+    "@gateflow/rate-limiter": "workspace:*",
     "@gateflow/shared": "workspace:*",
     "argon2": "^0.45.3",
     "cookie-parser": "^1.4.7",

@@ -1,29 +1,72 @@
 import { createDatabase } from '@gateflow/db';
 import { redactedPaths } from '@gateflow/http';
 import { createRedisLimiter } from '@gateflow/rate-limiter';
-import { CONFIG_CHANNEL } from '@gateflow/shared';
+import { CONFIG_CHANNEL, LAST_USED_HASH } from '@gateflow/shared';
 import { Redis } from 'ioredis';
 import { pino } from 'pino';
 import { createGateway } from './app.js';
-import { createRouteCache } from './config-cache.js';
+import { createAuthenticator, type KeyRecord } from './auth.js';
+import { createCache, type Route } from './config-cache.js';
 import { createForwarder } from './forward.js';
+import type { PolicyRecord } from './policy.js';
 import { loadSettings } from './settings.js';
 
 const settings = loadSettings(process.env);
 const logger = pino({ level: settings.LOG_LEVEL, redact: redactedPaths });
 const database = createDatabase(settings.DATABASE_URL);
 
-const routes = createRouteCache(
-  (slug) =>
-    database.api.findUnique({
+const onStale = (error: unknown) => {
+  logger.warn({ err: error }, 'database unreachable, serving cached configuration');
+};
+
+const routes = createCache<Route>(
+  async (slug) => {
+    const api = await database.api.findUnique({
       where: { slug },
-      select: { id: true, upstreamUrl: true, enabled: true, timeoutMs: true, failOpen: true },
-    }),
-  {
-    onStale: (error) => {
-      logger.warn({ err: error }, 'database unreachable, serving cached route');
-    },
+      select: {
+        id: true,
+        projectId: true,
+        upstreamUrl: true,
+        enabled: true,
+        timeoutMs: true,
+        failOpen: true,
+        requireKey: true,
+        policies: {
+          where: { enabled: true },
+          select: {
+            id: true,
+            algorithm: true,
+            limit: true,
+            windowMs: true,
+            burst: true,
+            method: true,
+            pathPrefix: true,
+            keyId: true,
+          },
+        },
+      },
+    });
+    // The management API only stores known algorithm names.
+    return api && { ...api, policies: api.policies as PolicyRecord[] };
   },
+  { onStale },
+);
+
+// A shorter stale window than for routes: this decides who is let in.
+const keys = createCache<KeyRecord>(
+  (keyHash) =>
+    database.apiKey.findUnique({
+      where: { keyHash },
+      select: {
+        id: true,
+        projectId: true,
+        expiresAt: true,
+        revokedAt: true,
+        replacedById: true,
+        lineageId: true,
+      },
+    }),
+  { onStale, maxStaleMs: 60_000 },
 );
 
 const redis = new Redis(settings.REDIS_URL, {
@@ -44,19 +87,32 @@ for (const client of [redis, subscriber]) {
 // Messages sent while disconnected are lost, so start fresh after every (re)connect.
 subscriber.on('ready', () => {
   routes.invalidate('*');
+  keys.invalidate('*');
   subscriber.subscribe(CONFIG_CHANNEL).catch((error: unknown) => {
     logger.warn({ err: error }, 'could not subscribe to configuration changes');
   });
 });
 subscriber.on('message', (_channel, slug) => {
   routes.invalidate(slug);
+  // `*` covers key revocation and rotation.
+  if (slug === '*') keys.invalidate('*');
 });
+
+// Record usage at most once a minute per key, so it costs almost nothing.
+const recorded = new Map<string, number>();
+function onUse(keyId: string): void {
+  const now = Date.now();
+  if (now - (recorded.get(keyId) ?? 0) < 60_000) return;
+  recorded.set(keyId, now);
+  redis.hset(LAST_USED_HASH, keyId, now).catch(() => recorded.delete(keyId));
+}
 
 const app = createGateway({
   logger,
   routes,
   limiter: createRedisLimiter(redis),
-  policy: settings.policy,
+  defaultPolicy: settings.defaultPolicy,
+  authenticate: createAuthenticator({ secret: settings.API_KEY_SECRET, keys, onUse }),
   trustProxy: settings.trustProxy,
   instanceId: settings.INSTANCE_ID,
   forward: createForwarder({

@@ -37,6 +37,7 @@ model Project {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   apis      Api[]
+  keys      ApiKey[]
 
   @@index([ownerId])
   @@map("projects")
@@ -51,10 +52,52 @@ model Api {
   enabled     Boolean  @default(true)
   timeoutMs   Int      @default(10000) @map("timeout_ms")
   failOpen    Boolean  @default(false) @map("fail_open") // allow traffic if Redis is down
+  requireKey  Boolean  @default(true) @map("require_key")
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
   project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  policies    Policy[]
 
   @@index([projectId])
   @@map("apis")
+}
+
+model ApiKey {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  projectId String    @map("project_id") @db.Uuid
+  name      String
+  prefix    String // first characters, to recognise a key without storing it
+  keyHash   String    @unique @map("key_hash")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt DateTime? @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  // Set by rotation: the old key shares its successor's limits until it expires.
+  replacedById String? @map("replaced_by_id") @db.Uuid
+  // The first key in a chain of rotations. Requests are counted under it.
+  lineageId    String? @map("lineage_id") @db.Uuid
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  policies  Policy[]
+
+  @@index([projectId])
+  @@map("api_keys")
+}
+
+model Policy {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  apiId      String   @map("api_id") @db.Uuid
+  name       String
+  algorithm  String
+  limit      Int
+  windowMs   Int      @map("window_ms")
+  burst      Int?
+  method     String? // null matches any method
+  pathPrefix String?  @map("path_prefix") // null matches any path
+  keyId      String?  @map("key_id") @db.Uuid // null matches any caller
+  enabled    Boolean  @default(true)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  api        Api      @relation(fields: [apiId], references: [id], onDelete: Cascade)
+  key        ApiKey?  @relation(fields: [keyId], references: [id], onDelete: Cascade)
+
+  @@index([apiId])
+  @@map("policies")
 }

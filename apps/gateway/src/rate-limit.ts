@@ -2,7 +2,6 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import type { AlgorithmName, Decision, Rule } from '@gateflow/rate-limiter';
 import { AppError } from '@gateflow/shared';
 import type { Request, Response } from 'express';
-import type { Route } from './config-cache.js';
 
 export interface Policy {
   algorithm: AlgorithmName;
@@ -20,17 +19,18 @@ const seconds = (ms: number) => Math.ceil(ms / 1000);
 export async function enforceLimit(
   limiter: Limiter,
   { algorithm, rule }: Policy,
-  route: Route,
+  counter: string,
+  failOpen: boolean,
   req: Request,
   res: Response,
 ): Promise<boolean> {
   let decision: Decision;
   try {
     // Never retried: a call that timed out may still have been counted.
-    decision = await limiter(algorithm, `${route.id}:${req.ip ?? 'unknown'}`, rule);
+    decision = await limiter(algorithm, counter, rule);
   } catch (error) {
-    req.log.error({ err: error, failOpen: route.failOpen }, 'rate limiter unavailable');
-    if (route.failOpen) return true;
+    req.log.error({ err: error, failOpen }, 'rate limiter unavailable');
+    if (failOpen) return true;
     throw new AppError(503, 'LIMITER_UNAVAILABLE', 'Please try again shortly.');
   }
 

@@ -81,6 +81,9 @@ importers:
       '@gateflow/http':
         specifier: workspace:^
         version: link:../../packages/http
+      '@gateflow/rate-limiter':
+        specifier: workspace:*
+        version: link:../../packages/rate-limiter
       '@gateflow/shared':
         specifier: workspace:*
         version: link:../../packages/shared

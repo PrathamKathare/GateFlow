@@ -46,3 +46,20 @@ export function createMemoryLimiter(name: AlgorithmName, rule: Rule) {
   };
 }
 export { createRedisLimiter } from './redis.js';
+
+/** The longest a leaky bucket may hold a request open. */
+export const MAX_DELAY_MS = 30_000;
+
+/** Why a rule cannot be used with an algorithm, or undefined if it can. */
+export function ruleProblem(name: AlgorithmName, rule: Rule): string | undefined {
+  try {
+    assertValidRule(rule);
+  } catch (error) {
+    return error instanceof Error ? error.message : 'invalid rule';
+  }
+  const { limit, windowMs, burst = limit } = rule;
+  if (name === 'leaky_bucket' && ((burst - 1) * windowMs) / limit > MAX_DELAY_MS) {
+    return 'This would hold requests for more than 30 seconds. Lower the burst.';
+  }
+  return undefined;
+}

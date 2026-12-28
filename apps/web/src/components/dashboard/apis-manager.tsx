@@ -124,6 +124,23 @@ export function ApisManager({
                   </dd>
                   <dt className="text-muted">Timeout</dt>
                   <dd>{api.timeoutMs} ms</dd>
+                  <dt className="text-muted">Who can call</dt>
+                  <dd>
+                    <select
+                      aria-label={`Who can call ${api.name}`}
+                      className="rounded-lg border border-line-strong bg-bg-2 px-2 py-1"
+                      value={api.requireKey ? 'key' : 'anyone'}
+                      disabled={pending}
+                      onChange={(e) =>
+                        void run('Access saved.', 'PATCH', `${base}/${api.id}`, {
+                          requireKey: e.target.value === 'key',
+                        })
+                      }
+                    >
+                      <option value="key">Callers with an API key</option>
+                      <option value="anyone">Anyone, no key</option>
+                    </select>
+                  </dd>
                   <dt className="text-muted">If limiter is down</dt>
                   <dd>
                     <select

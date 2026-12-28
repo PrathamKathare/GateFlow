@@ -25,3 +25,6 @@ Answers are added in the developer's own words after the relevant phase.
 - How do you know the Lua scripts match your algorithms?
 - What does your limiter guarantee, and when can it miscount?
 - Fail open or fail closed: who decides, and why differ between login, settings and traffic?
+- Why HMAC for API keys but Argon2id for passwords?
+- How can a path-based rate limit be bypassed, and how do you prevent it?
+- What must rotation preserve?

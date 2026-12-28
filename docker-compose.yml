@@ -56,6 +56,7 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       REDIS_URL: redis://redis:6379
       GATEWAY_HOST: 0.0.0.0
+      API_KEY_SECRET: ${API_KEY_SECRET:?set it in .env}
       # Only the load balancer, on the private Docker network, can reach these.
       TRUST_PROXY: uniquelocal
       UPSTREAM_ALLOW_HOSTS: sample-upstream:8001

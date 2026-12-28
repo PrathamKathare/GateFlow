@@ -9,6 +9,7 @@ const schema = z.object({
   TRUST_PROXY: z.enum(['false', 'loopback']).default('false'),
   // Comma-separated host:port values that skip the private-address check. Development only.
   UPSTREAM_ALLOW_HOSTS: z.string().default(''),
+  API_KEY_SECRET: z.string().min(32),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   REDIS_URL: z.url({ protocol: /^rediss?$/ }),
 });

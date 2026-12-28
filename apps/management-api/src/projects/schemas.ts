@@ -12,5 +12,16 @@ export const createApiSchema = z.strictObject({
   timeoutMs: timeoutMs.default(10_000),
 });
 export const updateApiSchema = z
-  .strictObject({ name, upstreamUrl, timeoutMs, enabled: z.boolean(), failOpen: z.boolean() })
+  .strictObject({
+    name,
+    upstreamUrl,
+    timeoutMs,
+    enabled: z.boolean(),
+    failOpen: z.boolean(),
+    requireKey: z.boolean(),
+  })
   .partial();
+export const keySchema = z.strictObject({ name });
+export const rotateSchema = z.strictObject({
+  graceHours: z.number().int().min(0).max(168).default(24),
+});

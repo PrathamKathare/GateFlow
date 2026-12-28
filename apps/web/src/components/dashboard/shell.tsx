@@ -11,9 +11,11 @@ import { cn } from '@/lib/utils';
 const links = [
   ['/dashboard', 'Overview'],
   ['/dashboard/apis', 'APIs'],
+  ['/dashboard/keys', 'API keys'],
+  ['/dashboard/limits', 'Rate limits'],
   ['/dashboard/projects', 'Projects'],
 ] as const;
-const upcoming = ['API keys', 'Rate limits', 'Analytics'];
+const upcoming = ['Analytics'];
 
 export function Shell({
   projects,

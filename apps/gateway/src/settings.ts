@@ -1,4 +1,4 @@
-import { algorithmNames, assertValidRule, type AlgorithmName } from '@gateflow/rate-limiter';
+import { algorithmNames, ruleProblem, type AlgorithmName } from '@gateflow/rate-limiter';
 import { parsePort } from '@gateflow/shared';
 import { z } from 'zod';
 
@@ -16,6 +16,7 @@ const schema = z.object({
   RATE_LIMIT: z.coerce.number().int().default(100),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().default(60_000),
   RATE_LIMIT_BURST: z.coerce.number().int().optional(),
+  API_KEY_SECRET: z.string().min(32),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   REDIS_URL: z.url({ protocol: /^rediss?$/ }),
 });
@@ -37,14 +38,11 @@ export function loadSettings(env: NodeJS.ProcessEnv) {
     ...rest
   } = result.data;
   const rule = { limit, windowMs, burst };
-  assertValidRule(rule);
-  // A leaky bucket holds requests open, so its longest wait has to be bounded.
-  if (algorithm === 'leaky_bucket' && ((burst - 1) * windowMs) / limit > 30_000) {
-    throw new Error('RATE_LIMIT_BURST would delay requests by more than 30 seconds');
-  }
+  const problem = ruleProblem(algorithm, rule);
+  if (problem) throw new Error(`Invalid default rate limit: ${problem}`);
   return {
     ...rest,
-    policy: { algorithm, rule },
+    defaultPolicy: { algorithm, rule },
     trustProxy: TRUST_PROXY === 'false' ? (false as const) : TRUST_PROXY,
     port: parsePort(GATEWAY_PORT, 8088),
     allowHosts: UPSTREAM_ALLOW_HOSTS.split(',').filter(Boolean),

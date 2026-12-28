@@ -1,12 +1,34 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { generateApiKey, hashApiKey } from '@gateflow/shared/api-key';
 import { pino } from 'pino';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createGateway } from './app.js';
-import { createRouteCache, type Route } from './config-cache.js';
+import { createAuthenticator, type KeyRecord } from './auth.js';
+import { createCache, type Route } from './config-cache.js';
 import { createForwarder, type ResolveAll } from './forward.js';
 import type { Limiter } from './rate-limit.js';
+
+const SECRET = 'test-secret';
+const keyTable = new Map<string, KeyRecord>();
+
+/** Creates a key, optionally revoked, expired or from another project. */
+function issueKey(overrides: Partial<KeyRecord> = {}): string {
+  const { key } = generateApiKey();
+  const id = `k${String(keyTable.size)}`;
+  const record = {
+    id,
+    projectId: 'p1',
+    expiresAt: null,
+    revokedAt: null,
+    replacedById: null,
+    lineageId: null,
+    ...overrides,
+  };
+  keyTable.set(hashApiKey(key, SECRET), record);
+  return key;
+}
 
 let abortedUpstream = 0;
 let origin = '';
@@ -59,6 +81,9 @@ interface Extras {
 function gateway(overrides: Partial<Route> = {}, { limiter = allowAll, trustProxy }: Extras = {}) {
   const base: Route = {
     id: 'api-1',
+    projectId: 'p1',
+    requireKey: false,
+    policies: [],
     upstreamUrl: `http://${origin}`,
     enabled: true,
     timeoutMs: 2000,
@@ -76,9 +101,13 @@ function gateway(overrides: Partial<Route> = {}, { limiter = allowAll, trustProx
     logger: pino({ level: 'silent' }),
     checks: {},
     limiter,
-    policy: { algorithm: 'token_bucket', rule: { limit: 10, windowMs: 1000 } },
+    defaultPolicy: { algorithm: 'token_bucket', rule: { limit: 10, windowMs: 1000 } },
+    authenticate: createAuthenticator({
+      secret: SECRET,
+      keys: createCache<KeyRecord>((hash) => Promise.resolve(keyTable.get(hash) ?? null)),
+    }),
     ...(trustProxy ? { trustProxy } : {}),
-    routes: createRouteCache((slug) => Promise.resolve(routes[slug] ?? null)),
+    routes: createCache<Route>((slug) => Promise.resolve(routes[slug] ?? null)),
     forward: createForwarder({
       allowHosts: [origin, '127.0.0.1:1'],
       maxBodyBytes: 1000,
@@ -231,6 +260,60 @@ describe('rate limiting', () => {
         .set('x-forwarded-for', '203.0.113.7');
     }
     expect(keys[0]).not.toContain('203.0.113.7');
-    expect(keys[1]).toBe('api-1:203.0.113.7');
+    expect(keys[1]).toBe('api-1:ip:203.0.113.7');
+  });
+});
+
+describe('API keys', () => {
+  const secured = () => gateway({ requireKey: true });
+
+  it('accepts a valid key and does not forward it', async () => {
+    const res = await request(secured()).get('/shop').set('x-api-key', issueKey()).expect(201);
+    expect((res.body as Echo).headers).not.toHaveProperty('x-api-key');
+  });
+
+  it('asks for a key when none is sent', async () => {
+    const res = await request(secured()).get('/shop').expect(401);
+    expect(res.body).toMatchObject({ error: { code: 'MISSING_API_KEY' } });
+  });
+
+  it.each([
+    ['unknown', () => generateApiKey().key],
+    ['malformed', () => 'nope'],
+    ['revoked', () => issueKey({ revokedAt: new Date() })],
+    ['expired', () => issueKey({ expiresAt: new Date(Date.now() - 1000) })],
+    ["another project's", () => issueKey({ projectId: 'p2' })],
+  ])('gives the same refusal for a %s key', async (_label, make) => {
+    const res = await request(secured()).get('/shop').set('x-api-key', make()).expect(401);
+    expect(res.body).toMatchObject({ error: { code: 'INVALID_API_KEY' } });
+  });
+
+  it('counts a rotated key together with its successor', async () => {
+    const counters: string[] = [];
+    const spy: Limiter = (name, key, rule) => {
+      counters.push(key);
+      return allowAll(name, key, rule);
+    };
+    const old = issueKey({ id: 'first', replacedById: 'second' });
+    const next = issueKey({ id: 'second', lineageId: 'first' });
+    const app = gateway({ requireKey: true }, { limiter: spy });
+    for (const key of [old, next]) {
+      await request(app).get('/shop').set('x-api-key', key).expect(201);
+    }
+    expect(counters).toEqual(['api-1:key:first', 'api-1:key:first']);
+  });
+
+  it('counts per key, not per address', async () => {
+    const counters: string[] = [];
+    const spy: Limiter = (name, key, rule) => {
+      counters.push(key);
+      return allowAll(name, key, rule);
+    };
+    const app = gateway({ requireKey: true }, { limiter: spy });
+    for (const key of [issueKey(), issueKey()]) {
+      await request(app).get('/shop').set('x-api-key', key).expect(201);
+    }
+    expect(counters[0]).toMatch(/^api-1:key:/);
+    expect(counters[0]).not.toBe(counters[1]);
   });
 });

@@ -86,3 +86,14 @@ Pure functions with integer arithmetic; rejected requests consume nothing. Leaky
 
 ## Guarantees and limits
 One Redis gives exact counting across gateways. It does not promise exactly-once: a call that times out may still be counted, and counters can be lost if Redis restarts without its latest snapshot or fails over to a replica.
+
+## D21. API keys
+- `gf_` + 256 random bits; shown once; stored as HMAC-SHA-256 with `API_KEY_SECRET` plus a 10-character prefix. A slow password hash is unnecessary for random keys and would cost every request.
+- Belong to a project; APIs require one by default. All refusals give the same answer.
+- Rotation: the old key works for a grace period. `replacedById` makes it follow the successor's policies; `lineageId` keeps one counter, so rotating never grants a fresh allowance.
+- Gateway caches key lookups for 10 s, cleared by pub/sub; during a database outage for at most 60 s.
+
+## D22. Policy matching
+One policy applies: names the key > longer path prefix > names the method > stricter rate > ID. No match: gateway default. Paths are percent-decoded and slashes collapsed before matching. Policies are replaced, not edited.
+
+Alternative considered: apply every matching policy. Rejected for now: several counters per request and harder to explain to users.

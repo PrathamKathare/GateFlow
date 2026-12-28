@@ -1,8 +1,7 @@
 # GateFlow: TODO
 
-## Now (Phase 9)
-- [ ] API keys: generate, show once, store HMAC hash, revoke, rotate
-- [ ] Policies per API, route and key, with matching and precedence; cap leaky-bucket delay
+## Now (Phase 10)
+- [ ] Collect request counts, latency and rejections in the gateway; show them on the dashboard
 
 ## Later
 - [ ] Edge proxy that overwrites `X-Forwarded-For`, then enable proxy trust (Phase 14)
@@ -14,3 +13,7 @@
 - [ ] Read-only database role for the gateway (Phase 12)
 - [ ] Gateway readiness fails when Redis is down, which would pull fail-open instances out of an orchestrator; revisit (Phase 14)
 - [ ] Click through the outage dropdown in a browser
+- [ ] Unauthenticated requests are not rate limited: random keys each cause a database lookup (Phase 12)
+- [ ] Path policies are case-sensitive; an upstream that ignores case (Express does) lets `/ORDERS` fall back to the default limit
+- [ ] No CORS support: browsers cannot call the gateway from another origin
+- [ ] Revoking a replacement leaves the older key valid until its grace period ends; say so in the UI

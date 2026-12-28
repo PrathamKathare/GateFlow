@@ -1,5 +1,5 @@
 import type { Database } from '@gateflow/db';
-import { AppError, CONFIG_CHANNEL } from '@gateflow/shared';
+import { AppError, CONFIG_CHANNEL, LAST_USED_HASH } from '@gateflow/shared';
 import cookieParser from 'cookie-parser';
 import { Router, type Request } from 'express';
 import type { Redis } from 'ioredis';
@@ -7,7 +7,16 @@ import { currentUser, requireAuth, type CookieSettings } from '../auth/middlewar
 import { csrfProtection } from '../http/csrf.js';
 import { rateLimit } from '../http/rate-limit.js';
 import { parseInput } from '../http/validate.js';
-import { createApiSchema, idSchema, projectSchema, updateApiSchema } from './schemas.js';
+import { keyService } from './keys.js';
+import { policySchema, policyService, togglePolicySchema } from './policies.js';
+import {
+  createApiSchema,
+  idSchema,
+  keySchema,
+  projectSchema,
+  rotateSchema,
+  updateApiSchema,
+} from './schemas.js';
 import { projectService } from './service.js';
 
 export interface ProjectDependencies {
@@ -16,6 +25,7 @@ export interface ProjectDependencies {
   cookie: CookieSettings;
   webOrigin: string;
   upstreamAllowHosts: readonly string[];
+  apiKeySecret: string;
 }
 
 /** A malformed ID is simply a resource that does not exist. */
@@ -28,9 +38,18 @@ function param(req: Request, name: string): string {
 export function projectRouter(deps: ProjectDependencies): Router {
   const { database, redis, cookie, webOrigin } = deps;
   // Best effort: if Redis is down the change still saves, and gateway caches expire by TTL.
-  const service = projectService(database, deps.upstreamAllowHosts, async (slug) => {
+  const publish = async (slug: string) => {
     await redis.publish(CONFIG_CHANNEL, slug).catch(() => undefined);
+  };
+  const service = projectService(database, deps.upstreamAllowHosts, publish);
+  const keys = keyService({
+    database,
+    secret: deps.apiKeySecret,
+    // Usage times are a nicety: an unreachable Redis just shows them as unknown.
+    lastUsed: (ids) => redis.hmget(LAST_USED_HASH, ...ids).catch(() => ids.map(() => null)),
+    onChange: () => publish('*'),
   });
+  const policies = policyService(database, publish);
   const router = Router();
 
   router.use(csrfProtection(webOrigin), cookieParser(), requireAuth(database, cookie));
@@ -84,6 +103,47 @@ export function projectRouter(deps: ProjectDependencies): Router {
   router.delete('/:projectId/apis/:apiId', async (req, res) => {
     const ids = [param(req, 'projectId'), param(req, 'apiId')] as const;
     await service.removeApi(currentUser(res).id, ...ids);
+    res.status(204).end();
+  });
+
+  router.get('/:projectId/keys', async (req, res) => {
+    const list = await keys.list(currentUser(res).id, param(req, 'projectId'));
+    res.json({ keys: list });
+  });
+  router.post('/:projectId/keys', async (req, res) => {
+    const projectId = param(req, 'projectId');
+    const { name } = parseInput(keySchema, req.body);
+    res.status(201).json(await keys.create(currentUser(res).id, projectId, name));
+  });
+  router.post('/:projectId/keys/:keyId/rotate', async (req, res) => {
+    const ids = [param(req, 'projectId'), param(req, 'keyId')] as const;
+    const { graceHours } = parseInput(rotateSchema, req.body);
+    res.status(201).json(await keys.rotate(currentUser(res).id, ...ids, graceHours));
+  });
+  router.delete('/:projectId/keys/:keyId', async (req, res) => {
+    const ids = [param(req, 'projectId'), param(req, 'keyId')] as const;
+    await keys.revoke(currentUser(res).id, ...ids);
+    res.status(204).end();
+  });
+
+  const apiIds = (req: Request) => [param(req, 'projectId'), param(req, 'apiId')] as const;
+  router.get('/:projectId/apis/:apiId/policies', async (req, res) => {
+    res.json({ policies: await policies.list(currentUser(res).id, ...apiIds(req)) });
+  });
+  router.post('/:projectId/apis/:apiId/policies', async (req, res) => {
+    const ids = apiIds(req);
+    const input = parseInput(policySchema, req.body);
+    res.status(201).json({ policy: await policies.create(currentUser(res).id, ...ids, input) });
+  });
+  router.patch('/:projectId/apis/:apiId/policies/:policyId', async (req, res) => {
+    const ids = [...apiIds(req), param(req, 'policyId')] as const;
+    const { enabled } = parseInput(togglePolicySchema, req.body);
+    await policies.setEnabled(currentUser(res).id, ...ids, enabled);
+    res.status(204).end();
+  });
+  router.delete('/:projectId/apis/:apiId/policies/:policyId', async (req, res) => {
+    const ids = [...apiIds(req), param(req, 'policyId')] as const;
+    await policies.remove(currentUser(res).id, ...ids);
     res.status(204).end();
   });
 
