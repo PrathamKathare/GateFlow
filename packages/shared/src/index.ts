@@ -1,0 +1,9 @@
+export interface HealthStatus {
+  service: string;
+  status: 'ok' | 'degraded';
+}
+
+export function healthy(service: string): HealthStatus {
+  return { service, status: 'ok' };
+}
+export { parsePort } from './port.js';
