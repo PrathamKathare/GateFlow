@@ -107,6 +107,8 @@ Alternative considered: apply every matching policy. Rejected for now: several c
 - Rejected alternatives: one row per request (write per request, fast growth); Redis counters plus a worker (more moving parts).
 
 ## D24. Landing page follows the Ascend template exactly
+Superseded: see "Landing page: Relay foundation, real algorithms" below.
+
 Supersedes the earlier "CSS only" choice, at the developer's request. Three.js pinned to 0.143.0 (the
 shader injection depends on it) and loaded after the page text. Cost: a heavier landing page and a
 dependency on remote assets. The dashboard is unaffected.
@@ -134,3 +136,10 @@ Caddy gives HTTPS with no certificate management and overwrites client-sent forw
 routes `/api/*` straight to the management API so login limits see the real address (the Next.js
 rewrite could not). Alternatives: Nginx with certbot (more moving parts), or a managed platform with
 hosted PostgreSQL and Redis (less operating work, more cost and vendor setup).
+
+## Landing page: Relay foundation, real algorithms
+The landing page adapts the MIT-licensed Relay template (see THIRD_PARTY_NOTICES.md) and replaced
+the earlier Ascend page, whose 3D files were hosted by a third party. Its simulator imports the
+algorithm files from `packages/rate-limiter` and shows the Lua from `lua.ts`, so the page cannot
+drift from the product. Alternative: copy the logic into the web app (simpler imports, but two
+versions to keep in step). Figures on the page come only from `features/gateflow/config.ts`.
